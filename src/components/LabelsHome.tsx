@@ -1,0 +1,313 @@
+import { useState } from 'react';
+import { ChevronRight, Plus, X, Trash2, Pencil } from 'lucide-react';
+import type { Account, LedgerLabel, Transaction } from '../types';
+import { formatINR } from '../utils/currency';
+import {
+  calculateAccountBalances,
+  calculateMonthlySummary,
+  getMonthKey,
+} from '../utils/finance';
+import { CategoryIcon } from '../utils/icons';
+
+interface LabelsHomeProps {
+  labels: LedgerLabel[];
+  accounts: Account[];
+  transactions: Transaction[];
+  onSelectLabel: (labelId: string) => void;
+  onAddLabel: (label: Omit<LedgerLabel, 'id' | 'order'>) => Promise<void>;
+  onEditLabel: (id: string, updates: Omit<LedgerLabel, 'id' | 'order'>) => Promise<void>;
+  onDeleteLabel: (labelId: string) => Promise<void>;
+}
+
+const LABEL_ICONS = ['Home', 'Briefcase', 'Store', 'Building2', 'Warehouse', 'Car', 'User'];
+const LABEL_COLORS = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EF4444', '#EC4899', '#06B6D4'];
+
+export function LabelsHome({
+  labels,
+  accounts,
+  transactions,
+  onSelectLabel,
+  onAddLabel,
+  onEditLabel,
+  onDeleteLabel,
+}: LabelsHomeProps) {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingLabelId, setEditingLabelId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [subtitle, setSubtitle] = useState('');
+  const [icon, setIcon] = useState('Home');
+  const [color, setColor] = useState('#3B82F6');
+
+  const currentMonth = getMonthKey(new Date());
+  const sortedLabels = [...labels].sort((a, b) => a.order - b.order);
+
+  const openAddModal = () => {
+    setEditingLabelId(null);
+    setName('');
+    setSubtitle('');
+    setIcon('Home');
+    setColor('#3B82F6');
+    setModalOpen(true);
+  };
+
+  const openEditModal = (lbl: LedgerLabel) => {
+    setEditingLabelId(lbl.id);
+    setName(lbl.name);
+    setSubtitle(lbl.subtitle);
+    setIcon(lbl.icon);
+    setColor(lbl.color);
+    setModalOpen(true);
+  };
+
+  const handleSave = async () => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const payload = {
+      name: trimmed,
+      subtitle: subtitle.trim() || 'Custom ledger',
+      icon,
+      color,
+    };
+    if (editingLabelId) {
+      await onEditLabel(editingLabelId, payload);
+    } else {
+      await onAddLabel(payload);
+    }
+    setModalOpen(false);
+    setEditingLabelId(null);
+  };
+
+  return (
+    <div className="space-y-4 pb-10">
+      <div className="px-1 pt-1">
+        <h2 className="text-lg font-bold text-white">Select a Ledger</h2>
+        <p className="text-xs text-neutral-400 mt-0.5">
+          Tap Home, Office, Shop, or add your own label to view & add entries
+        </p>
+      </div>
+
+      {/* Label Cards */}
+      <div className="space-y-2.5">
+        {sortedLabels.map((lbl) => {
+          const lblAccounts = accounts.filter((a) => a.labelId === lbl.id);
+          const lblTxs = transactions.filter((t) => t.labelId === lbl.id);
+          const balances = calculateAccountBalances(lblAccounts, lblTxs);
+          const monthSummary = calculateMonthlySummary(lblTxs, currentMonth);
+          const isConfirmingDelete = confirmDeleteId === lbl.id;
+
+          return (
+            <div
+              key={lbl.id}
+              className="bg-[#1E1E1E] rounded-2xl border border-white/5 overflow-hidden hover:border-white/15 transition"
+            >
+              <button
+                type="button"
+                onClick={() => onSelectLabel(lbl.id)}
+                className="w-full p-4 text-left flex items-center justify-between active:bg-white/[0.04] transition"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: `${lbl.color}22`, color: lbl.color }}
+                  >
+                    <CategoryIcon name={lbl.icon} className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-base font-bold text-white truncate">
+                      {lbl.name}
+                    </div>
+                    <div className="text-xs text-neutral-400 truncate mt-0.5">
+                      {lbl.subtitle}
+                    </div>
+                    <div className="flex items-center gap-3 mt-1.5 text-[11px]">
+                      <span className="text-[#10B981] font-medium">
+                        In: {formatINR(monthSummary.totalVaravu, false)}
+                      </span>
+                      <span className="text-[#EF4444] font-medium">
+                        Out: {formatINR(monthSummary.totalSelavu, false)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0 ml-2">
+                  <div className="text-right">
+                    <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                      Balance
+                    </div>
+                    <div
+                      className={`text-sm font-bold ${
+                        balances.total >= 0 ? 'text-white' : 'text-[#EF4444]'
+                      }`}
+                    >
+                      {formatINR(balances.total, false)}
+                    </div>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-neutral-500" />
+                </div>
+              </button>
+
+              {/* Edit / Delete footer */}
+              <div className="px-4 py-1.5 bg-white/[0.02] border-t border-white/5 flex items-center justify-end gap-3">
+                {isConfirmingDelete ? (
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <span className="text-neutral-400">Delete {lbl.name}?</span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await onDeleteLabel(lbl.id);
+                        setConfirmDeleteId(null);
+                      }}
+                      className="px-2 py-0.5 rounded bg-[#EF4444] text-white font-semibold"
+                    >
+                      Confirm
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="px-2 py-0.5 rounded bg-white/10 text-neutral-300"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(lbl)}
+                      className="flex items-center gap-1 text-[11px] text-neutral-400 hover:text-white transition"
+                    >
+                      <Pencil className="w-3 h-3" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(lbl.id)}
+                      className="flex items-center gap-1 text-[11px] text-neutral-400 hover:text-[#EF4444] transition"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Delete</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Add New Label Button */}
+      <button
+        type="button"
+        onClick={openAddModal}
+        className="w-full py-3.5 rounded-2xl border border-dashed border-white/15 bg-[#1A1A1A] hover:bg-[#1E1E1E] text-neutral-300 hover:text-white text-sm font-semibold flex items-center justify-center gap-2 transition"
+      >
+        <Plus className="w-4 h-4 text-[#10B981]" />
+        <span>Add New Label (e.g. Personal, Godown)</span>
+      </button>
+
+      {/* Add / Edit Label Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
+          <div className="w-full max-w-[480px] bg-[#161616] rounded-t-3xl sm:rounded-3xl border border-white/10 p-4 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-white">
+                {editingLabelId ? 'Edit Label' : 'New Label'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setModalOpen(false);
+                  setEditingLabelId(null);
+                }}
+                className="p-1.5 rounded-xl bg-white/5 text-neutral-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[10px] uppercase text-neutral-400 mb-1">
+                  Label Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Personal, Godown, Car"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full bg-[#1E1E1E] text-white text-sm rounded-xl px-3 py-2.5 border border-white/10 focus:outline-none focus:border-white/30"
+                  autoFocus
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase text-neutral-400 mb-1">
+                  Description (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Short note about this ledger"
+                  value={subtitle}
+                  onChange={(e) => setSubtitle(e.target.value)}
+                  className="w-full bg-[#1E1E1E] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase text-neutral-400 mb-1.5">
+                  Icon
+                </label>
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                  {LABEL_ICONS.map((ic) => (
+                    <button
+                      key={ic}
+                      type="button"
+                      onClick={() => setIcon(ic)}
+                      className={`p-2.5 rounded-xl border transition shrink-0 ${
+                        icon === ic
+                          ? 'bg-white/15 border-white/40 text-white'
+                          : 'bg-[#1E1E1E] border-white/5 text-neutral-400'
+                      }`}
+                    >
+                      <CategoryIcon name={ic} className="w-4 h-4" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase text-neutral-400 mb-1.5">
+                  Color
+                </label>
+                <div className="flex items-center gap-2.5">
+                  {LABEL_COLORS.map((col) => (
+                    <button
+                      key={col}
+                      type="button"
+                      onClick={() => setColor(col)}
+                      className={`w-7 h-7 rounded-full border-2 transition ${
+                        color === col ? 'border-white scale-110' : 'border-transparent'
+                      }`}
+                      style={{ backgroundColor: col }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={!name.trim()}
+              className="w-full py-3 rounded-2xl bg-[#10B981] text-black font-bold text-sm disabled:opacity-40"
+            >
+              {editingLabelId ? 'Update Label' : 'Create Label'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
