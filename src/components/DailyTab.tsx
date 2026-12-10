@@ -40,17 +40,17 @@ export function DailyTab({
       <MonthSwitcher monthKey={monthKey} onChange={onMonthChange} />
 
       {/* 3-Column Summary Bar */}
-      <div className="grid grid-cols-3 gap-2 bg-[#1E1E1E] rounded-2xl p-3 border border-white/5 shadow-lg">
+      <div className="grid grid-cols-3 gap-2 bg-[var(--bg-surface)] rounded-2xl p-3 border border-[var(--border-subtle)] shadow-sm">
         <div className="text-center">
-          <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-medium">
+          <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">
             Varavu
           </div>
           <div className="text-sm font-bold text-[#10B981] mt-0.5 truncate">
             {formatINR(summary.totalVaravu)}
           </div>
         </div>
-        <div className="text-center border-x border-white/10 px-1">
-          <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-medium">
+        <div className="text-center border-x border-[var(--border-subtle)] px-1">
+          <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">
             Selavu
           </div>
           <div className="text-sm font-bold text-[#EF4444] mt-0.5 truncate">
@@ -58,12 +58,12 @@ export function DailyTab({
           </div>
         </div>
         <div className="text-center">
-          <div className="text-[11px] uppercase tracking-wider text-neutral-400 font-medium">
+          <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] font-medium">
             Balance
           </div>
           <div
             className={`text-sm font-bold mt-0.5 truncate ${
-              summary.netBalance >= 0 ? 'text-white' : 'text-[#EF4444]'
+              summary.netBalance >= 0 ? 'text-[var(--text-primary)]' : 'text-[#EF4444]'
             }`}
           >
             {formatINR(summary.netBalance)}
@@ -73,9 +73,9 @@ export function DailyTab({
 
       {/* Grouped Transactions */}
       {groups.length === 0 ? (
-        <div className="bg-[#1E1E1E] rounded-2xl p-8 text-center border border-white/5 mt-4">
-          <p className="text-neutral-300 font-medium">No transactions for this month</p>
-          <p className="text-neutral-500 text-xs mt-1">
+        <div className="bg-[var(--bg-surface)] rounded-2xl p-8 text-center border border-[var(--border-subtle)] mt-4">
+          <p className="text-[var(--text-primary)] font-medium">No transactions for this month</p>
+          <p className="text-[var(--text-muted)] text-xs mt-1">
             Tap the <span className="text-[#10B981] font-semibold">+</span> button below to record Varavu, Selavu, or Transfer.
           </p>
         </div>
@@ -86,17 +86,19 @@ export function DailyTab({
             return (
               <div
                 key={group.date}
-                className="bg-[#1E1E1E] rounded-2xl border border-white/5 overflow-hidden"
+                className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] overflow-hidden shadow-sm"
               >
                 {/* Daily Subtotal Header */}
-                <div className="flex items-center justify-between px-3.5 py-2.5 bg-white/[0.03] border-b border-white/5">
+                <div className="flex items-center justify-between px-3.5 py-2.5 bg-[var(--bg-surface-2)] border-b border-[var(--border-subtle)]">
                   <div className="flex items-center gap-2">
-                    <span className="text-lg font-bold text-white leading-none">{dayNum}</span>
+                    <span className="text-lg font-bold text-[var(--text-primary)] leading-none">
+                      {dayNum}
+                    </span>
                     <div className="flex flex-col leading-tight">
-                      <span className="text-[11px] font-semibold text-neutral-300 uppercase">
+                      <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase">
                         {weekday}
                       </span>
-                      <span className="text-[10px] text-neutral-500">{monthYear}</span>
+                      <span className="text-[10px] text-[var(--text-muted)]">{monthYear}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 text-xs font-semibold">
@@ -110,7 +112,7 @@ export function DailyTab({
                 </div>
 
                 {/* Day Rows */}
-                <div className="divide-y divide-white/5">
+                <div className="divide-y divide-[var(--border-subtle)]">
                   {group.transactions.map((tx) => {
                     const cat = tx.categoryId ? catMap.get(tx.categoryId) : undefined;
                     const accountLabel =
@@ -133,7 +135,7 @@ export function DailyTab({
                         key={tx.id}
                         type="button"
                         onClick={() => onEditTransaction(tx)}
-                        className="w-full flex items-center justify-between px-3.5 py-3 text-left hover:bg-white/[0.03] active:bg-white/[0.06] transition"
+                        className="w-full flex items-center justify-between px-3.5 py-3 text-left hover:bg-[var(--bg-surface-2)] transition"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
@@ -156,21 +158,23 @@ export function DailyTab({
 
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-sm font-medium text-white truncate">
+                              <span className="text-sm font-medium text-[var(--text-primary)] truncate">
                                 {tx.type === 'transfer'
                                   ? `${accountLabel} → ${toAccountLabel}`
                                   : cat?.name ?? 'Other'}
                               </span>
                               {tx.receiptImage && (
-                                <Paperclip className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                                <Paperclip className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
                               )}
                             </div>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-neutral-300 font-medium shrink-0">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium shrink-0">
                                 {tx.type === 'transfer' ? 'Transfer' : accountLabel}
                               </span>
                               {tx.note && (
-                                <span className="text-xs text-neutral-400 truncate">{tx.note}</span>
+                                <span className="text-xs text-[var(--text-muted)] truncate">
+                                  {tx.note}
+                                </span>
                               )}
                             </div>
                           </div>

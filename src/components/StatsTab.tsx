@@ -40,7 +40,6 @@ export function StatsTab({
     ...barSeries.flatMap((p) => [p.varavu, p.selavu]),
   );
 
-  // Build SVG Donut segments
   const radius = 64;
   const circumference = 2 * Math.PI * radius;
   let cumulativePercent = 0;
@@ -65,7 +64,7 @@ export function StatsTab({
       <MonthSwitcher monthKey={monthKey} onChange={onMonthChange} />
 
       {/* Toggle: Selavu vs Varavu Breakdown */}
-      <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#1E1E1E] rounded-2xl border border-white/5">
+      <div className="grid grid-cols-2 gap-1.5 p-1 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)]">
         <button
           type="button"
           onClick={() => {
@@ -75,7 +74,7 @@ export function StatsTab({
           className={`py-2 rounded-xl text-xs font-semibold transition ${
             breakdownType === 'selavu'
               ? 'bg-[#EF4444] text-white shadow'
-              : 'text-neutral-400 hover:text-white'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
           Selavu Breakdown
@@ -89,7 +88,7 @@ export function StatsTab({
           className={`py-2 rounded-xl text-xs font-semibold transition ${
             breakdownType === 'varavu'
               ? 'bg-[#10B981] text-black shadow'
-              : 'text-neutral-400 hover:text-white'
+              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
           Varavu Breakdown
@@ -97,9 +96,9 @@ export function StatsTab({
       </div>
 
       {/* Interactive Donut Chart */}
-      <div className="bg-[#1E1E1E] rounded-2xl p-4 border border-white/5">
+      <div className="bg-[var(--bg-surface)] rounded-2xl p-4 border border-[var(--border-subtle)] shadow-sm">
         {breakdown.length === 0 ? (
-          <div className="py-10 text-center text-sm text-neutral-500">
+          <div className="py-10 text-center text-sm text-[var(--text-muted)]">
             No {breakdownType === 'selavu' ? 'expenses' : 'income'} recorded this month.
           </div>
         ) : (
@@ -111,7 +110,7 @@ export function StatsTab({
                   cy="80"
                   r={radius}
                   fill="transparent"
-                  stroke="#2A2A2A"
+                  stroke="var(--border-subtle)"
                   strokeWidth="20"
                 />
                 {breakdown.map((item) => {
@@ -141,10 +140,10 @@ export function StatsTab({
                 })}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-4 text-center">
-                <span className="text-[10px] uppercase tracking-wider text-neutral-400">
+                <span className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                   {breakdownType === 'selavu' ? 'Total Selavu' : 'Total Varavu'}
                 </span>
-                <span className="text-sm font-bold text-white mt-0.5 truncate max-w-[110px]">
+                <span className="text-sm font-bold text-[var(--text-primary)] mt-0.5 truncate max-w-[110px]">
                   {formatINR(grandTotal, false)}
                 </span>
               </div>
@@ -163,8 +162,8 @@ export function StatsTab({
                     }
                     className={`w-full text-left p-2.5 rounded-xl border transition ${
                       isSelected
-                        ? 'bg-white/10 border-white/25'
-                        : 'bg-white/[0.02] border-white/5 hover:bg-white/[0.05]'
+                        ? 'bg-[var(--bg-surface-2)] border-[var(--border-strong)]'
+                        : 'bg-[var(--bg-surface-2)]/60 border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs">
@@ -178,18 +177,18 @@ export function StatsTab({
                         >
                           <CategoryIcon name={item.icon} className="w-3.5 h-3.5" />
                         </span>
-                        <span className="font-medium text-white truncate">
+                        <span className="font-medium text-[var(--text-primary)] truncate">
                           {item.name}
                         </span>
-                        <span className="text-[11px] text-neutral-400 shrink-0">
+                        <span className="text-[11px] text-[var(--text-muted)] shrink-0">
                           {item.percentage.toFixed(1)}%
                         </span>
                       </div>
-                      <span className="font-bold text-white ml-2 shrink-0">
+                      <span className="font-bold text-[var(--text-primary)] ml-2 shrink-0">
                         {formatINR(item.total)}
                       </span>
                     </div>
-                    <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden mt-2">
+                    <div className="w-full h-1.5 bg-[var(--border-subtle)] rounded-full overflow-hidden mt-2">
                       <div
                         className="h-full rounded-full transition-all duration-300"
                         style={{
@@ -208,31 +207,31 @@ export function StatsTab({
 
       {/* Tap-to-filter Drawer */}
       {selectedCategoryId && selectedCategoryInfo && (
-        <div className="bg-[#1E1E1E] rounded-2xl p-3.5 border border-white/10 space-y-2">
+        <div className="bg-[var(--bg-surface)] rounded-2xl p-3.5 border border-[var(--border-strong)] space-y-2">
           <div className="flex items-center justify-between">
-            <div className="text-xs font-semibold text-white">
+            <div className="text-xs font-semibold text-[var(--text-primary)]">
               {selectedCategoryInfo.name} ({filteredCategoryTransactions.length})
             </div>
             <button
               type="button"
               onClick={() => setSelectedCategoryId(null)}
-              className="p-1 rounded-lg bg-white/5 text-neutral-400 hover:text-white"
+              className="p-1 rounded-lg bg-[var(--bg-surface-2)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="divide-y divide-white/5">
+          <div className="divide-y divide-[var(--border-subtle)]">
             {filteredCategoryTransactions.map((tx) => (
               <button
                 key={tx.id}
                 type="button"
                 onClick={() => onEditTransaction(tx)}
-                className="w-full flex items-center justify-between py-2 text-left hover:bg-white/[0.03] rounded-lg px-1"
+                className="w-full flex items-center justify-between py-2 text-left hover:bg-[var(--bg-surface-2)] rounded-lg px-1"
               >
                 <div className="min-w-0">
-                  <div className="text-xs text-neutral-300">{tx.date}</div>
+                  <div className="text-xs text-[var(--text-secondary)]">{tx.date}</div>
                   {tx.note && (
-                    <div className="text-[11px] text-neutral-500 truncate">
+                    <div className="text-[11px] text-[var(--text-muted)] truncate">
                       {tx.note}
                     </div>
                   )}
@@ -251,16 +250,16 @@ export function StatsTab({
       )}
 
       {/* Monthly Varavu vs Selavu Bar Chart */}
-      <div className="bg-[#1E1E1E] rounded-2xl p-4 border border-white/5">
+      <div className="bg-[var(--bg-surface)] rounded-2xl p-4 border border-[var(--border-subtle)] shadow-sm">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Varavu vs. Selavu (6 Months)
           </h3>
           <div className="flex items-center gap-3 text-[10px]">
-            <span className="flex items-center gap-1 text-neutral-300">
+            <span className="flex items-center gap-1 text-[var(--text-secondary)]">
               <span className="w-2 h-2 rounded-full bg-[#10B981]" /> Varavu
             </span>
-            <span className="flex items-center gap-1 text-neutral-300">
+            <span className="flex items-center gap-1 text-[var(--text-secondary)]">
               <span className="w-2 h-2 rounded-full bg-[#EF4444]" /> Selavu
             </span>
           </div>
@@ -287,7 +286,7 @@ export function StatsTab({
                 </div>
                 <span
                   className={`text-[10px] mt-1.5 ${
-                    isCurrent ? 'text-white font-bold' : 'text-neutral-500'
+                    isCurrent ? 'text-[var(--text-primary)] font-bold' : 'text-[var(--text-muted)]'
                   }`}
                 >
                   {pt.label}

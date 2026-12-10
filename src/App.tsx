@@ -5,9 +5,12 @@ import {
   PieChart,
   Wallet,
   Target,
+  Tags,
   Settings,
   Plus,
   ArrowLeft,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { createAccountsForLabel, db, initializeDatabase } from './db';
 import type { LedgerLabel, TabId, Transaction } from './types';
@@ -18,6 +21,7 @@ import { DailyTab } from './components/DailyTab';
 import { StatsTab } from './components/StatsTab';
 import { AccountsTab } from './components/AccountsTab';
 import { BudgetTab } from './components/BudgetTab';
+import { CategoriesTab } from './components/CategoriesTab';
 import { EntryModal } from './components/EntryModal';
 import { SettingsModal } from './components/SettingsModal';
 
@@ -26,16 +30,35 @@ const TABS: { id: TabId; label: string; icon: typeof BookOpen }[] = [
   { id: 'stats', label: 'Stats', icon: PieChart },
   { id: 'accounts', label: 'Accounts', icon: Wallet },
   { id: 'budget', label: 'Budget', icon: Target },
+  { id: 'categories', label: 'Category', icon: Tags },
 ];
 
 export function App() {
   const [ready, setReady] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('vs_theme');
+    return saved === 'light' ? 'light' : 'dark';
+  });
   const [activeLabelId, setActiveLabelId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabId>('daily');
   const [monthKey, setMonthKey] = useState<string>(() => getMonthKey(new Date()));
   const [entryOpen, setEntryOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    localStorage.setItem('vs_theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#121212' : '#ffffff');
+    }
+  }, [theme]);
 
   useEffect(() => {
     initializeDatabase().then(() => setReady(true));
@@ -172,30 +195,30 @@ export function App() {
 
   if (!ready) {
     return (
-      <div className="min-h-dvh bg-[#121212] flex items-center justify-center text-neutral-400 text-sm">
+      <div className="min-h-dvh bg-[var(--bg-app)] flex items-center justify-center text-[var(--text-muted)] text-sm">
         Loading VaravuSelavu...
       </div>
     );
   }
 
   return (
-    <div className="min-h-dvh bg-[#0B0B0B] flex justify-center">
-      <div className="w-full max-w-[480px] min-h-dvh bg-[#121212] flex flex-col relative shadow-2xl border-x border-white/5">
+    <div className="min-h-dvh bg-[var(--bg-outer)] flex justify-center">
+      <div className="w-full max-w-[480px] min-h-dvh bg-[var(--bg-app)] flex flex-col relative shadow-2xl border-x border-[var(--border-subtle)]">
         {/* Top App Bar */}
-        <header className="sticky top-0 z-30 bg-[#121212]/90 backdrop-blur-md border-b border-white/5 px-4 py-3 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)] px-4 pb-3 safe-top flex items-center justify-between gap-2">
           {activeLabel ? (
             <button
               type="button"
               onClick={() => setActiveLabelId(null)}
-              className="flex items-center gap-2.5 text-left group"
+              className="flex items-center gap-2.5 text-left group min-w-0"
               aria-label="Back to Labels"
             >
-              <div className="p-2 rounded-xl bg-[#1E1E1E] border border-white/5 text-neutral-300 group-hover:text-white transition">
+              <div className="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition shrink-0">
                 <ArrowLeft className="w-4 h-4" />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className="w-7 h-7 rounded-lg flex items-center justify-center"
+                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
                   style={{
                     backgroundColor: `${activeLabel.color}22`,
                     color: activeLabel.color,
@@ -203,40 +226,51 @@ export function App() {
                 >
                   <CategoryIcon name={activeLabel.icon} className="w-4 h-4" />
                 </span>
-                <div>
-                  <h1 className="text-base font-bold tracking-tight text-white leading-none">
+                <div className="min-w-0">
+                  <h1 className="text-base font-bold tracking-tight text-[var(--text-primary)] leading-none truncate">
                     {activeLabel.name}
                   </h1>
-                  <span className="text-[10px] text-neutral-400">
+                  <span className="text-[10px] text-[var(--text-muted)]">
                     Tap to switch label
                   </span>
                 </div>
               </div>
             </button>
           ) : (
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#10B981] to-emerald-700 flex items-center justify-center text-black font-extrabold text-sm shadow">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#10B981] to-emerald-700 flex items-center justify-center text-black font-extrabold text-sm shadow shrink-0">
                 ₹
               </div>
-              <div>
-                <h1 className="text-base font-bold tracking-tight text-white leading-none">
+              <div className="min-w-0">
+                <h1 className="text-base font-bold tracking-tight text-[var(--text-primary)] leading-none truncate">
                   VaravuSelavu
                 </h1>
-                <span className="text-[10px] text-neutral-400">
+                <span className="text-[10px] text-[var(--text-muted)]">
                   Home • Office • Shop
                 </span>
               </div>
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            className="p-2 rounded-xl bg-[#1E1E1E] border border-white/5 text-neutral-300 hover:text-white active:scale-95 transition"
-            aria-label="Settings and Backup"
-          >
-            <Settings className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              className="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition"
+              aria-label="Toggle Dark/Light Mode"
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition"
+              aria-label="Settings and Backup"
+            >
+              <Settings className="w-5 h-5" />
+            </button>
+          </div>
         </header>
 
         {/* Main Content Area */}
@@ -288,6 +322,9 @@ export function App() {
                   onSaveBudget={handleSaveBudget}
                 />
               )}
+              {activeTab === 'categories' && (
+                <CategoriesTab categories={categories} />
+              )}
             </>
           )}
         </main>
@@ -295,16 +332,18 @@ export function App() {
         {/* Floating + Button & Bottom Nav only when a label is selected */}
         {activeLabelId && (
           <>
-            <button
-              type="button"
-              onClick={openNewEntry}
-              className="fixed bottom-20 right-5 sm:right-[calc(50%-220px)] z-40 w-14 h-14 rounded-2xl bg-[#10B981] hover:bg-emerald-400 text-black shadow-lg shadow-emerald-500/25 flex items-center justify-center active:scale-95 transition"
-              aria-label="Add new transaction"
-            >
-              <Plus className="w-7 h-7 stroke-[2.5]" />
-            </button>
+            {activeTab !== 'categories' && (
+              <button
+                type="button"
+                onClick={openNewEntry}
+                className="fixed bottom-20 right-4 sm:right-[calc(50%-220px)] z-40 w-14 h-14 rounded-2xl bg-[#10B981] hover:bg-emerald-400 text-black shadow-lg shadow-emerald-500/25 flex items-center justify-center active:scale-95 transition"
+                aria-label="Add new transaction"
+              >
+                <Plus className="w-7 h-7 stroke-[2.5]" />
+              </button>
+            )}
 
-            <nav className="sticky bottom-0 z-30 bg-[#161616]/95 backdrop-blur-md border-t border-white/10 px-2 py-1.5 grid grid-cols-4">
+            <nav className="sticky bottom-0 z-30 bg-[var(--bg-header)] backdrop-blur-md border-t border-[var(--border-subtle)] px-1 pt-1.5 safe-bottom grid grid-cols-5">
               {TABS.map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -316,11 +355,13 @@ export function App() {
                     className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition ${
                       active
                         ? 'text-[#10B981]'
-                        : 'text-neutral-500 hover:text-neutral-300'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
-                    <span className="text-[10px] font-semibold mt-1">{tab.label}</span>
+                    <span className="text-[10px] font-semibold mt-1 truncate max-w-full">
+                      {tab.label}
+                    </span>
                   </button>
                 );
               })}

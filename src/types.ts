@@ -67,4 +67,4 @@ export interface PettiDenominations {
   coins: number;
 }
 
-export type TabId = 'daily' | 'stats' | 'accounts' | 'budget';
+export type TabId = 'daily' | 'stats' | 'accounts' | 'budget' | 'categories';

@@ -81,8 +81,8 @@ export function LabelsHome({
   return (
     <div className="space-y-4 pb-10">
       <div className="px-1 pt-1">
-        <h2 className="text-lg font-bold text-white">Select a Ledger</h2>
-        <p className="text-xs text-neutral-400 mt-0.5">
+        <h2 className="text-lg font-bold text-[var(--text-primary)]">Select a Ledger</h2>
+        <p className="text-xs text-[var(--text-muted)] mt-0.5">
           Tap Home, Office, Shop, or add your own label to view & add entries
         </p>
       </div>
@@ -99,12 +99,12 @@ export function LabelsHome({
           return (
             <div
               key={lbl.id}
-              className="bg-[#1E1E1E] rounded-2xl border border-white/5 overflow-hidden hover:border-white/15 transition"
+              className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] overflow-hidden hover:border-[var(--border-strong)] transition shadow-sm"
             >
               <button
                 type="button"
                 onClick={() => onSelectLabel(lbl.id)}
-                className="w-full p-4 text-left flex items-center justify-between active:bg-white/[0.04] transition"
+                className="w-full p-4 text-left flex items-center justify-between active:opacity-80 transition"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
                   <div
@@ -114,10 +114,10 @@ export function LabelsHome({
                     <CategoryIcon name={lbl.icon} className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-base font-bold text-white truncate">
+                    <div className="text-base font-bold text-[var(--text-primary)] truncate">
                       {lbl.name}
                     </div>
-                    <div className="text-xs text-neutral-400 truncate mt-0.5">
+                    <div className="text-xs text-[var(--text-muted)] truncate mt-0.5">
                       {lbl.subtitle}
                     </div>
                     <div className="flex items-center gap-3 mt-1.5 text-[11px]">
@@ -133,26 +133,26 @@ export function LabelsHome({
 
                 <div className="flex items-center gap-2 shrink-0 ml-2">
                   <div className="text-right">
-                    <div className="text-[10px] uppercase tracking-wider text-neutral-500">
+                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                       Balance
                     </div>
                     <div
                       className={`text-sm font-bold ${
-                        balances.total >= 0 ? 'text-white' : 'text-[#EF4444]'
+                        balances.total >= 0 ? 'text-[var(--text-primary)]' : 'text-[#EF4444]'
                       }`}
                     >
                       {formatINR(balances.total, false)}
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-neutral-500" />
+                  <ChevronRight className="w-5 h-5 text-[var(--text-muted)]" />
                 </div>
               </button>
 
               {/* Edit / Delete footer */}
-              <div className="px-4 py-1.5 bg-white/[0.02] border-t border-white/5 flex items-center justify-end gap-3">
+              <div className="px-4 py-1.5 bg-[var(--bg-surface-2)] border-t border-[var(--border-subtle)] flex items-center justify-end gap-3">
                 {isConfirmingDelete ? (
                   <div className="flex items-center gap-2 text-[11px]">
-                    <span className="text-neutral-400">Delete {lbl.name}?</span>
+                    <span className="text-[var(--text-muted)]">Delete {lbl.name}?</span>
                     <button
                       type="button"
                       onClick={async () => {
@@ -166,7 +166,7 @@ export function LabelsHome({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(null)}
-                      className="px-2 py-0.5 rounded bg-white/10 text-neutral-300"
+                      className="px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
                     >
                       Cancel
                     </button>
@@ -176,7 +176,7 @@ export function LabelsHome({
                     <button
                       type="button"
                       onClick={() => openEditModal(lbl)}
-                      className="flex items-center gap-1 text-[11px] text-neutral-400 hover:text-white transition"
+                      className="flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
                     >
                       <Pencil className="w-3 h-3" />
                       <span>Edit</span>
@@ -184,7 +184,7 @@ export function LabelsHome({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(lbl.id)}
-                      className="flex items-center gap-1 text-[11px] text-neutral-400 hover:text-[#EF4444] transition"
+                      className="flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[#EF4444] transition"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Delete</span>
@@ -201,7 +201,7 @@ export function LabelsHome({
       <button
         type="button"
         onClick={openAddModal}
-        className="w-full py-3.5 rounded-2xl border border-dashed border-white/15 bg-[#1A1A1A] hover:bg-[#1E1E1E] text-neutral-300 hover:text-white text-sm font-semibold flex items-center justify-center gap-2 transition"
+        className="w-full py-3.5 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-semibold flex items-center justify-center gap-2 transition"
       >
         <Plus className="w-4 h-4 text-[#10B981]" />
         <span>Add New Label (e.g. Personal, Godown)</span>
@@ -209,10 +209,10 @@ export function LabelsHome({
 
       {/* Add / Edit Label Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
-          <div className="w-full max-w-[480px] bg-[#161616] rounded-t-3xl sm:rounded-3xl border border-white/10 p-4 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
+          <div className="w-full max-w-[480px] bg-[var(--bg-surface-2)] rounded-t-3xl sm:rounded-3xl border border-[var(--border-subtle)] p-4 pb-6 safe-bottom space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-[var(--text-primary)]">
                 {editingLabelId ? 'Edit Label' : 'New Label'}
               </h3>
               <button
@@ -221,7 +221,7 @@ export function LabelsHome({
                   setModalOpen(false);
                   setEditingLabelId(null);
                 }}
-                className="p-1.5 rounded-xl bg-white/5 text-neutral-400 hover:text-white"
+                className="p-1.5 rounded-xl bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -229,7 +229,7 @@ export function LabelsHome({
 
             <div className="space-y-3">
               <div>
-                <label className="block text-[10px] uppercase text-neutral-400 mb-1">
+                <label className="block text-[10px] uppercase text-[var(--text-muted)] mb-1">
                   Label Name
                 </label>
                 <input
@@ -237,13 +237,13 @@ export function LabelsHome({
                   placeholder="e.g. Personal, Godown, Car"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-[#1E1E1E] text-white text-sm rounded-xl px-3 py-2.5 border border-white/10 focus:outline-none focus:border-white/30"
+                  className="w-full bg-[var(--bg-input)] text-[var(--text-primary)] text-sm rounded-xl px-3 py-2.5 border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--border-strong)]"
                   autoFocus
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase text-neutral-400 mb-1">
+                <label className="block text-[10px] uppercase text-[var(--text-muted)] mb-1">
                   Description (Optional)
                 </label>
                 <input
@@ -251,12 +251,12 @@ export function LabelsHome({
                   placeholder="Short note about this ledger"
                   value={subtitle}
                   onChange={(e) => setSubtitle(e.target.value)}
-                  className="w-full bg-[#1E1E1E] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:outline-none"
+                  className="w-full bg-[var(--bg-input)] text-[var(--text-primary)] text-xs rounded-xl px-3 py-2.5 border border-[var(--border-subtle)] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase text-neutral-400 mb-1.5">
+                <label className="block text-[10px] uppercase text-[var(--text-muted)] mb-1.5">
                   Icon
                 </label>
                 <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
@@ -267,8 +267,8 @@ export function LabelsHome({
                       onClick={() => setIcon(ic)}
                       className={`p-2.5 rounded-xl border transition shrink-0 ${
                         icon === ic
-                          ? 'bg-white/15 border-white/40 text-white'
-                          : 'bg-[#1E1E1E] border-white/5 text-neutral-400'
+                          ? 'bg-[#10B981]/15 border-[#10B981] text-[#10B981]'
+                          : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]'
                       }`}
                     >
                       <CategoryIcon name={ic} className="w-4 h-4" />
@@ -278,7 +278,7 @@ export function LabelsHome({
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase text-neutral-400 mb-1.5">
+                <label className="block text-[10px] uppercase text-[var(--text-muted)] mb-1.5">
                   Color
                 </label>
                 <div className="flex items-center gap-2.5">
@@ -288,7 +288,7 @@ export function LabelsHome({
                       type="button"
                       onClick={() => setColor(col)}
                       className={`w-7 h-7 rounded-full border-2 transition ${
-                        color === col ? 'border-white scale-110' : 'border-transparent'
+                        color === col ? 'border-[var(--text-primary)] scale-110' : 'border-transparent'
                       }`}
                       style={{ backgroundColor: col }}
                     />

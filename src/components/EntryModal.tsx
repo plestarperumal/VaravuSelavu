@@ -220,11 +220,11 @@ export function EntryModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
-      <div className="w-full max-w-[480px] max-h-[95dvh] bg-[#161616] rounded-t-3xl sm:rounded-3xl border border-white/10 flex flex-col overflow-hidden shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
+      <div className="w-full max-w-[480px] max-h-[95dvh] bg-[var(--bg-surface-2)] rounded-t-3xl sm:rounded-3xl border border-[var(--border-subtle)] flex flex-col overflow-hidden shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-          <h2 className="text-base font-semibold text-white">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)]">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
             {isEditing ? 'Edit Entry' : 'New Entry'}
           </h2>
           <div className="flex items-center gap-2">
@@ -242,7 +242,7 @@ export function EntryModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl bg-white/5 text-neutral-300 hover:text-white transition"
+              className="p-2 rounded-xl bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -253,14 +253,14 @@ export function EntryModal({
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 no-scrollbar">
           {/* Segmented Type Switch */}
-          <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#1E1E1E] rounded-2xl border border-white/5">
+          <div className="grid grid-cols-3 gap-1.5 p-1 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)]">
             <button
               type="button"
               onClick={() => handleTypeSwitch('varavu')}
               className={`py-2 rounded-xl text-xs font-semibold transition ${
                 type === 'varavu'
                   ? 'bg-[#10B981] text-black shadow'
-                  : 'text-neutral-400 hover:text-white'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               Varavu (In)
@@ -271,7 +271,7 @@ export function EntryModal({
               className={`py-2 rounded-xl text-xs font-semibold transition ${
                 type === 'selavu'
                   ? 'bg-[#EF4444] text-white shadow'
-                  : 'text-neutral-400 hover:text-white'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               Selavu (Out)
@@ -282,7 +282,7 @@ export function EntryModal({
               className={`py-2 rounded-xl text-xs font-semibold transition ${
                 type === 'transfer'
                   ? 'bg-[#F59E0B] text-black shadow'
-                  : 'text-neutral-400 hover:text-white'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               Transfer
@@ -290,31 +290,31 @@ export function EntryModal({
           </div>
 
           {/* Amount Display */}
-          <div className={`bg-[#1E1E1E] rounded-2xl p-3 border ${accentBorder}`}>
+          <div className={`bg-[var(--bg-surface)] rounded-2xl p-3 border ${accentBorder}`}>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-neutral-400 font-medium">Amount (₹)</span>
+              <span className="text-xs text-[var(--text-muted)] font-medium">Amount (₹)</span>
               {evaluatedAmount !== null && expr !== String(evaluatedAmount) && (
-                <span className="text-xs text-neutral-400">
+                <span className="text-xs text-[var(--text-muted)]">
                   = {formatINR(evaluatedAmount)}
                 </span>
               )}
             </div>
             <div className="flex items-center justify-between mt-1 gap-2">
-              <div className="text-2xl font-bold text-white tracking-tight truncate">
+              <div className="text-2xl font-bold text-[var(--text-primary)] tracking-tight truncate">
                 ₹ {expr || '0'}
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleKeyPress('C')}
-                  className="px-2.5 py-1.5 rounded-lg bg-white/5 text-xs font-semibold text-neutral-300 hover:bg-white/10"
+                  className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)]"
                 >
                   C
                 </button>
                 <button
                   type="button"
                   onClick={() => handleKeyPress('BACK')}
-                  className="p-1.5 rounded-lg bg-white/5 text-neutral-300 hover:bg-white/10"
+                  className="p-1.5 rounded-lg bg-[var(--bg-surface-2)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
                   aria-label="Backspace"
                 >
                   <Delete className="w-4 h-4" />
@@ -332,12 +332,12 @@ export function EntryModal({
                   key={k}
                   type="button"
                   onClick={() => handleKeyPress(k)}
-                  className={`py-2.5 rounded-xl text-base font-semibold active:scale-95 transition ${
+                  className={`py-2.5 rounded-xl text-base font-semibold active:scale-95 transition border border-[var(--border-subtle)] ${
                     k === '='
-                      ? 'bg-emerald-500/20 text-[#10B981] border border-emerald-500/30'
+                      ? 'bg-emerald-500/20 text-[#10B981] border-emerald-500/30'
                       : isOp
-                        ? 'bg-[#262626] text-[#F59E0B]'
-                        : 'bg-[#1E1E1E] text-white hover:bg-[#262626]'
+                        ? 'bg-[var(--bg-surface)] text-[#F59E0B]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
                   }`}
                 >
                   {k}
@@ -348,13 +348,15 @@ export function EntryModal({
 
           {/* Account Selector */}
           {type === 'transfer' ? (
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-[#1E1E1E] p-3 rounded-2xl border border-white/5">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-[var(--bg-surface)] p-3 rounded-2xl border border-[var(--border-subtle)]">
               <div>
-                <div className="text-[10px] uppercase text-neutral-400 mb-1">From Account</div>
+                <div className="text-[10px] uppercase text-[var(--text-muted)] mb-1">
+                  From Account
+                </div>
                 <select
                   value={accountId}
                   onChange={(e) => handleFromAccountChange(e.target.value as AccountId)}
-                  className="w-full bg-[#121212] text-white text-xs font-semibold rounded-xl px-2.5 py-2 border border-white/10 focus:outline-none"
+                  className="w-full bg-[var(--bg-input)] text-[var(--text-primary)] text-xs font-semibold rounded-xl px-2.5 py-2 border border-[var(--border-subtle)] focus:outline-none"
                 >
                   <option value="cash_petti">Cash Petti</option>
                   <option value="bank_upi">Bank / UPI</option>
@@ -362,11 +364,13 @@ export function EntryModal({
               </div>
               <ArrowLeftRight className="w-4 h-4 text-[#F59E0B] mt-4" />
               <div>
-                <div className="text-[10px] uppercase text-neutral-400 mb-1">To Account</div>
+                <div className="text-[10px] uppercase text-[var(--text-muted)] mb-1">
+                  To Account
+                </div>
                 <select
                   value={toAccountId}
                   onChange={(e) => handleToAccountChange(e.target.value as AccountId)}
-                  className="w-full bg-[#121212] text-white text-xs font-semibold rounded-xl px-2.5 py-2 border border-white/10 focus:outline-none"
+                  className="w-full bg-[var(--bg-input)] text-[var(--text-primary)] text-xs font-semibold rounded-xl px-2.5 py-2 border border-[var(--border-subtle)] focus:outline-none"
                 >
                   <option value="cash_petti">Cash Petti</option>
                   <option value="bank_upi">Bank / UPI</option>
@@ -382,8 +386,8 @@ export function EntryModal({
                   onClick={() => setAccountId(acc)}
                   className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition ${
                     accountId === acc
-                      ? 'bg-white/10 border-white/30 text-white'
-                      : 'bg-[#1E1E1E] border-white/5 text-neutral-400'
+                      ? 'bg-[#10B981]/15 border-[#10B981] text-[#10B981]'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]'
                   }`}
                 >
                   {acc === 'cash_petti' ? 'Cash Petti (Drawer)' : 'Bank / UPI'}
@@ -395,7 +399,7 @@ export function EntryModal({
           {/* Category Grid */}
           {type !== 'transfer' && (
             <div>
-              <div className="text-xs font-medium text-neutral-400 mb-1.5">Category</div>
+              <div className="text-xs font-medium text-[var(--text-muted)] mb-1.5">Category</div>
               <div className="grid grid-cols-4 gap-1.5">
                 {filteredCategories.map((cat) => {
                   const selected = categoryId === cat.id;
@@ -406,8 +410,8 @@ export function EntryModal({
                       onClick={() => setCategoryId(cat.id)}
                       className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center transition ${
                         selected
-                          ? 'bg-white/10 border-white/40 text-white'
-                          : 'bg-[#1E1E1E] border-white/5 text-neutral-400 hover:text-white'
+                          ? 'bg-[var(--bg-surface)] border-[#10B981] text-[var(--text-primary)]'
+                          : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       <div
@@ -427,23 +431,25 @@ export function EntryModal({
           {/* Date, Note & Receipt */}
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-[10px] uppercase text-neutral-400 mb-1">Date</label>
+              <label className="block text-[10px] uppercase text-[var(--text-muted)] mb-1">
+                Date
+              </label>
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-[#1E1E1E] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:outline-none"
+                className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs rounded-xl px-3 py-2.5 border border-[var(--border-subtle)] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] uppercase text-neutral-400 mb-1">
+              <label className="block text-[10px] uppercase text-[var(--text-muted)] mb-1">
                 Bill / Receipt
               </label>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => cameraInputRef.current?.click()}
-                  className="flex-1 flex items-center justify-center gap-1 bg-[#1E1E1E] text-neutral-300 hover:text-white text-xs rounded-xl py-2.5 border border-white/10"
+                  className="flex-1 flex items-center justify-center gap-1 bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs rounded-xl py-2.5 border border-[var(--border-subtle)]"
                 >
                   <Camera className="w-3.5 h-3.5" />
                   <span>Camera</span>
@@ -451,7 +457,7 @@ export function EntryModal({
                 <button
                   type="button"
                   onClick={() => galleryInputRef.current?.click()}
-                  className="flex-1 flex items-center justify-center gap-1 bg-[#1E1E1E] text-neutral-300 hover:text-white text-xs rounded-xl py-2.5 border border-white/10"
+                  className="flex-1 flex items-center justify-center gap-1 bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs rounded-xl py-2.5 border border-[var(--border-subtle)]"
                 >
                   <ImageIcon className="w-3.5 h-3.5" />
                   <span>Gallery</span>
@@ -480,11 +486,11 @@ export function EntryModal({
             placeholder="Optional note (e.g., Parrys wholesale bill, GPay)"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="w-full bg-[#1E1E1E] text-white placeholder:text-neutral-500 text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:outline-none focus:border-white/30"
+            className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs rounded-xl px-3 py-2.5 border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--border-strong)]"
           />
 
           {receiptImage && (
-            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#1E1E1E]">
+            <div className="relative rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
               <img
                 src={receiptImage}
                 alt="Receipt preview"
@@ -509,7 +515,7 @@ export function EntryModal({
         </div>
 
         {/* Save Button */}
-        <div className="p-4 border-t border-white/10 bg-[#161616]">
+        <div className="p-4 safe-bottom border-t border-[var(--border-subtle)] bg-[var(--bg-surface-2)]">
           <button
             type="button"
             onClick={handleSubmit}
