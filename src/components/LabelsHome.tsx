@@ -19,7 +19,22 @@ interface LabelsHomeProps {
   onDeleteLabel: (labelId: string) => Promise<void>;
 }
 
-const LABEL_ICONS = ['Home', 'Briefcase', 'Store', 'Building2', 'Warehouse', 'Car', 'User'];
+const LABEL_ICONS = [
+  'Home',
+  'Briefcase',
+  'Store',
+  'Building2',
+  'Warehouse',
+  'Car',
+  'Bike',
+  'User',
+  'Users',
+  'ShoppingBag',
+  'Wallet',
+  'Landmark',
+  'PiggyBank',
+  'Key',
+];
 const LABEL_COLORS = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EF4444', '#EC4899', '#06B6D4'];
 
 export function LabelsHome({
@@ -259,13 +274,13 @@ export function LabelsHome({
                 <label className="block text-[10px] uppercase text-[var(--text-muted)] mb-1.5">
                   Icon
                 </label>
-                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <div className="flex flex-wrap items-center gap-2">
                   {LABEL_ICONS.map((ic) => (
                     <button
                       key={ic}
                       type="button"
                       onClick={() => setIcon(ic)}
-                      className={`p-2.5 rounded-xl border transition shrink-0 ${
+                      className={`p-2.5 rounded-xl border transition ${
                         icon === ic
                           ? 'bg-[#10B981]/15 border-[#10B981] text-[#10B981]'
                           : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]'

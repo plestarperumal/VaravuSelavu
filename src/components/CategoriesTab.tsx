@@ -165,13 +165,13 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <div className="flex flex-wrap items-center gap-1.5 py-0.5">
           {AVAILABLE_ICONS.map((ic) => (
             <button
               key={ic}
               type="button"
               onClick={() => setIcon(ic)}
-              className={`p-2 rounded-xl border shrink-0 transition ${
+              className={`p-2 rounded-xl border transition ${
                 icon === ic
                   ? 'border-[#10B981] bg-[#10B981]/15 text-[#10B981]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface-2)] text-[var(--text-muted)]'

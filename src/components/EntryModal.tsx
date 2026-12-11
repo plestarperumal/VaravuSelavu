@@ -543,13 +543,13 @@ export function EntryModal({
                       {editingCatId ? 'Update' : 'Save'}
                     </button>
                   </div>
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                    {AVAILABLE_ICONS.slice(0, 12).map((ic) => (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {AVAILABLE_ICONS.map((ic) => (
                       <button
                         key={ic}
                         type="button"
                         onClick={() => setCatIcon(ic)}
-                        className={`p-1.5 rounded-lg border shrink-0 ${
+                        className={`p-1.5 rounded-lg border ${
                           catIcon === ic
                             ? 'border-[#10B981] bg-[#10B981]/15 text-[#10B981]'
                             : 'border-[var(--border-subtle)] text-[var(--text-muted)]'
