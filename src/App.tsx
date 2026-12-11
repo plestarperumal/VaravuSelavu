@@ -54,6 +54,30 @@ const THEME_COLORS = [
   { name: 'Rose Pink', hex: '#EC4899', fg: '#FFFFFF' },
 ];
 
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const num = parseInt(clean, 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function mixHex(baseHex: string, tintHex: string, tintWeight: number): string {
+  const [r1, g1, b1] = hexToRgb(baseHex);
+  const [r2, g2, b2] = hexToRgb(tintHex);
+  const r = Math.round(r1 * (1 - tintWeight) + r2 * tintWeight);
+  const g = Math.round(g1 * (1 - tintWeight) + g2 * tintWeight);
+  const b = Math.round(b1 * (1 - tintWeight) + b2 * tintWeight);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function mixRgba(baseHex: string, tintHex: string, tintWeight: number, alpha: number): string {
+  const [r1, g1, b1] = hexToRgb(baseHex);
+  const [r2, g2, b2] = hexToRgb(tintHex);
+  const r = Math.round(r1 * (1 - tintWeight) + r2 * tintWeight);
+  const g = Math.round(g1 * (1 - tintWeight) + g2 * tintWeight);
+  const b = Math.round(b1 * (1 - tintWeight) + b2 * tintWeight);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 export function App() {
   const [ready, setReady] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -73,26 +97,49 @@ export function App() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
+    const isDark = theme === 'dark';
+    if (isDark) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
     localStorage.setItem('vs_theme', theme);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#121212' : '#ffffff');
-    }
-  }, [theme]);
 
-  useEffect(() => {
-    const root = document.documentElement;
     const matched = THEME_COLORS.find((c) => c.hex === accentHex) ?? THEME_COLORS[0];
+    const [ar, ag, ab] = hexToRgb(matched.hex);
+
     root.style.setProperty('--accent', matched.hex);
-    root.style.setProperty('--accent-soft', `${matched.hex}24`);
+    root.style.setProperty('--accent-soft', `rgba(${ar}, ${ag}, ${ab}, 0.16)`);
     root.style.setProperty('--accent-fg', matched.fg);
     localStorage.setItem('vs_accent', matched.hex);
-  }, [accentHex]);
+
+    if (isDark) {
+      const bgApp = mixHex('#0f1115', matched.hex, 0.14);
+      root.style.setProperty('--bg-outer', mixHex('#08090c', matched.hex, 0.10));
+      root.style.setProperty('--bg-app', bgApp);
+      root.style.setProperty('--bg-surface', mixHex('#161920', matched.hex, 0.18));
+      root.style.setProperty('--bg-surface-2', mixHex('#1d212a', matched.hex, 0.22));
+      root.style.setProperty('--bg-header', mixRgba('#0f1115', matched.hex, 0.16, 0.94));
+      root.style.setProperty('--bg-input', mixHex('#0b0d11', matched.hex, 0.14));
+      root.style.setProperty('--border-subtle', `rgba(${ar}, ${ag}, ${ab}, 0.24)`);
+      root.style.setProperty('--border-strong', `rgba(${ar}, ${ag}, ${ab}, 0.42)`);
+    } else {
+      const bgApp = mixHex('#ffffff', matched.hex, 0.08);
+      root.style.setProperty('--bg-outer', mixHex('#e5e7eb', matched.hex, 0.14));
+      root.style.setProperty('--bg-app', bgApp);
+      root.style.setProperty('--bg-surface', mixHex('#ffffff', matched.hex, 0.03));
+      root.style.setProperty('--bg-surface-2', mixHex('#ffffff', matched.hex, 0.11));
+      root.style.setProperty('--bg-header', mixRgba('#ffffff', matched.hex, 0.09, 0.94));
+      root.style.setProperty('--bg-input', mixHex('#ffffff', matched.hex, 0.09));
+      root.style.setProperty('--border-subtle', `rgba(${ar}, ${ag}, ${ab}, 0.20)`);
+      root.style.setProperty('--border-strong', `rgba(${ar}, ${ag}, ${ab}, 0.38)`);
+    }
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', isDark ? '#121212' : '#ffffff');
+    }
+  }, [theme, accentHex]);
 
   useEffect(() => {
     initializeDatabase().then(() => setReady(true));
