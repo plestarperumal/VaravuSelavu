@@ -238,9 +238,11 @@ export function App() {
             </button>
           ) : (
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#10B981] to-emerald-700 flex items-center justify-center text-black font-extrabold text-sm shadow shrink-0">
-                ₹
-              </div>
+              <img
+                src="./logo.jpg"
+                alt="VaravuSelavu"
+                className="w-9 h-9 rounded-xl object-cover shadow border border-[var(--border-subtle)] shrink-0"
+              />
               <div className="min-w-0">
                 <h1 className="text-base font-bold tracking-tight text-[var(--text-primary)] leading-none truncate">
                   VaravuSelavu
