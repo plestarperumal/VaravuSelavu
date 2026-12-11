@@ -1,12 +1,21 @@
-import type { Account, Budget, Category, Transaction } from '../types';
+import type {
+  Account,
+  BNote,
+  Budget,
+  Category,
+  LedgerLabel,
+  Transaction,
+} from '../types';
 
 export interface BackupPayload {
   version: number;
   exportedAt: string;
+  labels?: LedgerLabel[];
   accounts: Account[];
   categories: Category[];
   transactions: Transaction[];
   budgets: Budget[];
+  bnotes?: BNote[];
 }
 
 function escapeCsvCell(value: string): string {

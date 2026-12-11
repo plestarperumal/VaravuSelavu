@@ -1,7 +1,20 @@
 import { useRef, useState } from 'react';
 import { X, Download, Upload, FileSpreadsheet } from 'lucide-react';
-import type { Category, Transaction } from '../types';
-import { db } from '../db';
+import type {
+  Account,
+  AccountId,
+  BNote,
+  Budget,
+  Category,
+  LedgerLabel,
+  Transaction,
+} from '../types';
+import {
+  createAccountsForLabel,
+  createCategoriesForLabel,
+  db,
+  DEFAULT_LABELS,
+} from '../db';
 import {
   buildTransactionsCsv,
   shareOrDownloadFile,
@@ -42,56 +55,173 @@ export function SettingsModal({
   };
 
   const handleExportJson = async () => {
-    const [accounts, cats, txs, budgets] = await Promise.all([
+    const [labels, accounts, cats, txs, budgets, bnotes] = await Promise.all([
+      db.labels.toArray(),
       db.accounts.toArray(),
       db.categories.toArray(),
       db.transactions.toArray(),
       db.budgets.toArray(),
+      db.bnotes.toArray(),
     ]);
     const payload: BackupPayload = {
-      version: 1,
+      version: 4,
       exportedAt: new Date().toISOString(),
+      labels,
       accounts,
       categories: cats,
       transactions: txs,
       budgets,
+      bnotes,
     };
     const filename = `VaravuSelavu_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-    await shareOrDownloadFile(
+    const mode = await shareOrDownloadFile(
       JSON.stringify(payload, null, 2),
       filename,
       'application/json',
     );
-    setStatusMsg('JSON full backup exported!');
+    setStatusMsg(
+      mode === 'shared' ? 'Backup ready in share sheet!' : 'JSON full backup exported!',
+    );
   };
 
   const handleRestoreJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
+
     try {
       const text = await file.text();
       const parsed = JSON.parse(text) as BackupPayload;
-      if (!Array.isArray(parsed.transactions) || !Array.isArray(parsed.categories)) {
+      if (
+        !parsed ||
+        typeof parsed !== 'object' ||
+        !Array.isArray(parsed.transactions) ||
+        !Array.isArray(parsed.categories)
+      ) {
         setStatusMsg('Invalid backup file format.');
         return;
       }
+
+      // Normalize older v1/v2/v3 backups so every record has labelId & v4 fields
+      const restoredLabels: LedgerLabel[] =
+        Array.isArray(parsed.labels) && parsed.labels.length > 0
+          ? parsed.labels
+          : DEFAULT_LABELS;
+
+      const labelIds = new Set(restoredLabels.map((l) => l.id));
+
+      const normalizedTxs: Transaction[] = parsed.transactions.map((t) => {
+        const lbl = t.labelId || 'shop';
+        labelIds.add(lbl);
+        return {
+          ...t,
+          labelId: lbl,
+          isSample: Boolean(t.isSample),
+        };
+      });
+
+      const normalizedCats: Category[] = parsed.categories.map((c) => {
+        const lbl = c.labelId || 'shop';
+        labelIds.add(lbl);
+        return {
+          ...c,
+          labelId: lbl,
+        };
+      });
+
+      const normalizedAccounts: Account[] = (parsed.accounts ?? []).map((a) => {
+        const rawAcc = a as Account & { id: string; accountType?: AccountId };
+        const accountType: AccountId =
+          rawAcc.accountType ??
+          (rawAcc.id === 'atm' || rawAcc.id.endsWith(':atm')
+            ? 'atm'
+            : rawAcc.id === 'bank_upi' || rawAcc.id.endsWith(':bank_upi')
+              ? 'bank_upi'
+              : 'cash_petti');
+        const lbl = rawAcc.labelId || 'shop';
+        labelIds.add(lbl);
+        return {
+          id: `${lbl}:${accountType}`,
+          labelId: lbl,
+          accountType,
+          name: rawAcc.name,
+          openingBalance: Number(rawAcc.openingBalance) || 0,
+        };
+      });
+
+      const normalizedBudgets: Budget[] = (parsed.budgets ?? []).map((b) => {
+        const rawB = b as Budget & { id: string; targetId?: string; labelId?: string };
+        const lbl = rawB.labelId || 'shop';
+        const targetId =
+          rawB.targetId ??
+          (rawB.id.includes(':') ? rawB.id.split(':')[1] : rawB.id);
+        return {
+          id: `${lbl}:${targetId}`,
+          labelId: lbl,
+          targetId,
+          limit: Number(rawB.limit) || 0,
+        };
+      });
+
+      const normalizedBNotes: BNote[] = (parsed.bnotes ?? []).map((n) => ({
+        ...n,
+        labelId: n.labelId || 'shop',
+      }));
+
+      // Ensure every labelId referenced has a label, accounts, and categories
+      const finalLabels = [...restoredLabels];
+      for (const lid of labelIds) {
+        if (!finalLabels.some((l) => l.id === lid)) {
+          finalLabels.push({
+            id: lid,
+            name: lid.charAt(0).toUpperCase() + lid.slice(1),
+            subtitle: 'Restored ledger',
+            icon: 'Store',
+            color: '#10B981',
+            order: finalLabels.length + 1,
+          });
+        }
+      }
+
+      const accMap = new Map(normalizedAccounts.map((a) => [a.id, a]));
+      for (const lid of labelIds) {
+        for (const defAcc of createAccountsForLabel(lid)) {
+          if (!accMap.has(defAcc.id)) {
+            accMap.set(defAcc.id, defAcc);
+          }
+        }
+        if (!normalizedCats.some((c) => c.labelId === lid)) {
+          normalizedCats.push(...createCategoriesForLabel(lid));
+        }
+      }
+
       await db.transaction(
         'rw',
-        [db.accounts, db.categories, db.transactions, db.budgets],
+        [db.labels, db.accounts, db.categories, db.transactions, db.budgets, db.bnotes],
         async () => {
+          await db.labels.clear();
           await db.accounts.clear();
           await db.categories.clear();
           await db.transactions.clear();
           await db.budgets.clear();
-          if (parsed.accounts?.length) await db.accounts.bulkPut(parsed.accounts);
-          if (parsed.categories?.length) await db.categories.bulkPut(parsed.categories);
-          if (parsed.transactions?.length) await db.transactions.bulkPut(parsed.transactions);
-          if (parsed.budgets?.length) await db.budgets.bulkPut(parsed.budgets);
+          await db.bnotes.clear();
+
+          await db.labels.bulkPut(finalLabels);
+          await db.accounts.bulkPut(Array.from(accMap.values()));
+          if (normalizedCats.length) await db.categories.bulkPut(normalizedCats);
+          if (normalizedTxs.length) await db.transactions.bulkPut(normalizedTxs);
+          if (normalizedBudgets.length) await db.budgets.bulkPut(normalizedBudgets);
+          if (normalizedBNotes.length) await db.bnotes.bulkPut(normalizedBNotes);
         },
       );
-      setStatusMsg('Backup restored successfully!');
-    } catch {
-      setStatusMsg('Failed to parse backup JSON.');
+
+      setStatusMsg(
+        `Restored ${normalizedTxs.length} entries across ${finalLabels.length} labels!`,
+      );
+    } catch (err) {
+      setStatusMsg(
+        `Restore failed: ${(err as Error)?.message || 'Invalid JSON file.'}`,
+      );
     }
   };
 
@@ -188,7 +318,7 @@ export function SettingsModal({
               <input
                 ref={restoreInputRef}
                 type="file"
-                accept="application/json,.json"
+                accept=".json,application/json,text/plain,*/*"
                 onChange={handleRestoreJson}
                 className="hidden"
               />
