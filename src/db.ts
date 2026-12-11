@@ -348,16 +348,17 @@ export async function initializeDatabase(): Promise<void> {
         }
       }
 
+      // Ensure no sample transactions remain so the ledger starts fresh
+      const sampleKeys = await db.transactions.filter((t) => t.isSample).primaryKeys();
+      if (sampleKeys.length > 0) {
+        await db.transactions.bulkDelete(sampleKeys);
+      }
+
       const seeded = await db.settings.get('seeded');
       if (!seeded?.value) {
         const existingCat = await db.categories.count();
         if (existingCat === 0) {
           await db.categories.bulkPut(DEFAULT_CATEGORIES);
-        }
-
-        const existingTx = await db.transactions.count();
-        if (existingTx === 0) {
-          await db.transactions.bulkPut(createSampleTransactions(new Date()));
         }
 
         const existingBudgets = await db.budgets.count();
