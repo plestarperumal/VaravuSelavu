@@ -32,13 +32,12 @@ export function buildTransactionsCsv(
     .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
 
   const header = ['Date', 'Type', 'Category', 'Account', 'To Account', 'Amount (INR)', 'Note', 'Has Receipt'];
+  const formatAccountName = (id: string) =>
+    id === 'cash_petti' ? 'Cash Petti' : id === 'atm' ? 'ATM' : 'Bank / UPI';
+
   const rows = filtered.map((tx) => {
-    const accountLabel = tx.accountId === 'cash_petti' ? 'Cash Petti' : 'Bank / UPI';
-    const toLabel = tx.toAccountId
-      ? tx.toAccountId === 'cash_petti'
-        ? 'Cash Petti'
-        : 'Bank / UPI'
-      : '';
+    const accountLabel = formatAccountName(tx.accountId);
+    const toLabel = tx.toAccountId ? formatAccountName(tx.toAccountId) : '';
     const catLabel = tx.type === 'transfer' ? 'Transfer' : catMap.get(tx.categoryId ?? '') ?? 'Other';
     return [
       tx.date,

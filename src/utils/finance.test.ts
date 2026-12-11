@@ -12,6 +12,7 @@ import { formatINR } from './currency';
 
 const BASE_ACCOUNTS: Account[] = [
   { id: 'shop:cash_petti', labelId: 'shop', accountType: 'cash_petti', name: 'Cash Petti', openingBalance: 1000 },
+  { id: 'shop:atm', labelId: 'shop', accountType: 'atm', name: 'ATM', openingBalance: 2000 },
   { id: 'shop:bank_upi', labelId: 'shop', accountType: 'bank_upi', name: 'Bank / UPI', openingBalance: 5000 },
 ];
 
@@ -32,21 +33,23 @@ const makeTx = (overrides: Partial<Transaction>): Transaction => ({
 });
 
 describe('calculateAccountBalances & Transfers', () => {
-  it('computes Cash Petti, Bank/UPI, and Total Shop Balance accurately', () => {
+  it('computes Cash Petti, ATM, Bank/UPI, and Total Shop Balance accurately', () => {
     const txs: Transaction[] = [
       makeTx({ id: '1', type: 'varavu', amount: 2500, accountId: 'cash_petti' }),
       makeTx({ id: '2', type: 'varavu', amount: 1500, accountId: 'bank_upi' }),
       makeTx({ id: '3', type: 'selavu', amount: 500, accountId: 'cash_petti' }),
       makeTx({ id: '4', type: 'selavu', amount: 1000, accountId: 'bank_upi' }),
+      makeTx({ id: '5', type: 'selavu', amount: 500, accountId: 'atm' }),
     ];
 
     const res = calculateAccountBalances(BASE_ACCOUNTS, txs);
     expect(res.cashPetti).toBe(3000); // 1000 + 2500 - 500
+    expect(res.atm).toBe(1500); // 2000 - 500
     expect(res.bankUpi).toBe(5500); // 5000 + 1500 - 1000
-    expect(res.total).toBe(8500);
+    expect(res.total).toBe(10000);
   });
 
-  it('handles Cash-to-Bank transfers without changing total balance or monthly Varavu/Selavu', () => {
+  it('handles Cash-to-Bank and Bank-to-ATM transfers without changing total balance or monthly Varavu/Selavu', () => {
     const txs: Transaction[] = [
       makeTx({ id: '1', type: 'varavu', amount: 10000, accountId: 'cash_petti' }),
       makeTx({
@@ -57,13 +60,22 @@ describe('calculateAccountBalances & Transfers', () => {
         accountId: 'cash_petti',
         toAccountId: 'bank_upi',
       }),
+      makeTx({
+        id: '2b',
+        type: 'transfer',
+        amount: 1000,
+        categoryId: null,
+        accountId: 'bank_upi',
+        toAccountId: 'atm',
+      }),
       makeTx({ id: '3', type: 'selavu', amount: 1200, accountId: 'bank_upi' }),
     ];
 
     const balances = calculateAccountBalances(BASE_ACCOUNTS, txs);
     expect(balances.cashPetti).toBe(7000); // 1000 + 10000 - 4000
-    expect(balances.bankUpi).toBe(7800); // 5000 + 4000 - 1200
-    expect(balances.total).toBe(14800);
+    expect(balances.atm).toBe(3000); // 2000 + 1000
+    expect(balances.bankUpi).toBe(6800); // 5000 + 4000 - 1000 - 1200
+    expect(balances.total).toBe(16800);
 
     const summary = calculateMonthlySummary(txs, '2026-12');
     expect(summary.totalVaravu).toBe(10000);

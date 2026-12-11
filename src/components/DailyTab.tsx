@@ -115,10 +115,14 @@ export function DailyTab({
                 <div className="divide-y divide-[var(--border-subtle)]">
                   {group.transactions.map((tx) => {
                     const cat = tx.categoryId ? catMap.get(tx.categoryId) : undefined;
-                    const accountLabel =
-                      tx.accountId === 'cash_petti' ? 'Cash Petti' : 'Bank/UPI';
-                    const toAccountLabel =
-                      tx.toAccountId === 'cash_petti' ? 'Cash Petti' : 'Bank/UPI';
+                    const formatAccount = (acc: string | null) =>
+                      acc === 'cash_petti'
+                        ? 'Cash Petti'
+                        : acc === 'atm'
+                          ? 'ATM'
+                          : 'Bank/UPI';
+                    const accountLabel = formatAccount(tx.accountId);
+                    const toAccountLabel = formatAccount(tx.toAccountId);
 
                     const amountColor =
                       tx.type === 'varavu'

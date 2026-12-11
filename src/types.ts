@@ -1,4 +1,4 @@
-export type AccountId = 'cash_petti' | 'bank_upi';
+export type AccountId = 'cash_petti' | 'atm' | 'bank_upi';
 
 export type TransactionType = 'varavu' | 'selavu' | 'transfer';
 

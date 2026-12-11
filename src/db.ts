@@ -113,6 +113,13 @@ export function createAccountsForLabel(labelId: string): Account[] {
       openingBalance: 0,
     },
     {
+      id: `${labelId}:atm`,
+      labelId,
+      accountType: 'atm',
+      name: 'ATM',
+      openingBalance: 0,
+    },
+    {
       id: `${labelId}:bank_upi`,
       labelId,
       accountType: 'bank_upi',
@@ -321,6 +328,22 @@ export async function initializeDatabase(): Promise<void> {
           const accCount = await db.accounts.where('labelId').equals(lbl.id).count();
           if (accCount === 0) {
             await db.accounts.bulkPut(createAccountsForLabel(lbl.id));
+          }
+        }
+      } else {
+        // Ensure all existing labels have the ATM account
+        const allLabels = await db.labels.toArray();
+        for (const lbl of allLabels) {
+          const atmId = `${lbl.id}:atm`;
+          const hasAtm = await db.accounts.get(atmId);
+          if (!hasAtm) {
+            await db.accounts.put({
+              id: atmId,
+              labelId: lbl.id,
+              accountType: 'atm',
+              name: 'ATM',
+              openingBalance: 0,
+            });
           }
         }
       }

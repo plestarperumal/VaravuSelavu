@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Wallet, Landmark, Coins, CheckCircle2, AlertTriangle, RotateCcw } from 'lucide-react';
+import { Wallet, Landmark, Coins, CheckCircle2, AlertTriangle, RotateCcw, CreditCard } from 'lucide-react';
 import type { Account, PettiDenominations, Transaction } from '../types';
 import { db } from '../db';
 import { formatINR } from '../utils/currency';
@@ -80,24 +80,34 @@ export function AccountsTab({ labelId, accounts, transactions }: AccountsTabProp
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[var(--border-subtle)]">
-          <div className="bg-[var(--bg-surface-2)] rounded-xl p-3 border border-[var(--border-subtle)]">
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-              <Wallet className="w-3.5 h-3.5 text-[#F59E0B]" />
-              <span>Cash Petti</span>
+        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-subtle)]">
+          <div className="bg-[var(--bg-surface-2)] rounded-xl p-2.5 border border-[var(--border-subtle)]">
+            <div className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+              <Wallet className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
+              <span className="truncate">Cash Petti</span>
             </div>
-            <div className="text-base font-bold text-[var(--text-primary)] mt-1 truncate">
-              {formatINR(balances.cashPetti)}
+            <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)] mt-1 truncate">
+              {formatINR(balances.cashPetti, false)}
             </div>
           </div>
 
-          <div className="bg-[var(--bg-surface-2)] rounded-xl p-3 border border-[var(--border-subtle)]">
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-              <Landmark className="w-3.5 h-3.5 text-[#10B981]" />
-              <span>Bank / UPI</span>
+          <div className="bg-[var(--bg-surface-2)] rounded-xl p-2.5 border border-[var(--border-subtle)]">
+            <div className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+              <CreditCard className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
+              <span className="truncate">ATM</span>
             </div>
-            <div className="text-base font-bold text-[var(--text-primary)] mt-1 truncate">
-              {formatINR(balances.bankUpi)}
+            <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)] mt-1 truncate">
+              {formatINR(balances.atm, false)}
+            </div>
+          </div>
+
+          <div className="bg-[var(--bg-surface-2)] rounded-xl p-2.5 border border-[var(--border-subtle)]">
+            <div className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+              <Landmark className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+              <span className="truncate">Bank / UPI</span>
+            </div>
+            <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)] mt-1 truncate">
+              {formatINR(balances.bankUpi, false)}
             </div>
           </div>
         </div>

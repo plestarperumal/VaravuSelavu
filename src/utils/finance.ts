@@ -2,6 +2,7 @@ import type { Account, Category, PettiDenominations, Transaction } from '../type
 
 export interface AccountBalances {
   cashPetti: number;
+  atm: number;
   bankUpi: number;
   total: number;
 }
@@ -11,28 +12,34 @@ export function calculateAccountBalances(
   transactions: Transaction[],
 ): AccountBalances {
   let cashPetti = accounts.find((a) => a.accountType === 'cash_petti')?.openingBalance ?? 0;
+  let atm = accounts.find((a) => a.accountType === 'atm')?.openingBalance ?? 0;
   let bankUpi = accounts.find((a) => a.accountType === 'bank_upi')?.openingBalance ?? 0;
 
   for (const tx of transactions) {
     if (tx.type === 'varavu') {
       if (tx.accountId === 'cash_petti') cashPetti += tx.amount;
+      else if (tx.accountId === 'atm') atm += tx.amount;
       else if (tx.accountId === 'bank_upi') bankUpi += tx.amount;
     } else if (tx.type === 'selavu') {
       if (tx.accountId === 'cash_petti') cashPetti -= tx.amount;
+      else if (tx.accountId === 'atm') atm -= tx.amount;
       else if (tx.accountId === 'bank_upi') bankUpi -= tx.amount;
     } else if (tx.type === 'transfer') {
       if (tx.accountId === 'cash_petti') cashPetti -= tx.amount;
+      else if (tx.accountId === 'atm') atm -= tx.amount;
       else if (tx.accountId === 'bank_upi') bankUpi -= tx.amount;
 
       if (tx.toAccountId === 'cash_petti') cashPetti += tx.amount;
+      else if (tx.toAccountId === 'atm') atm += tx.amount;
       else if (tx.toAccountId === 'bank_upi') bankUpi += tx.amount;
     }
   }
 
   return {
     cashPetti: Math.round(cashPetti * 100) / 100,
+    atm: Math.round(atm * 100) / 100,
     bankUpi: Math.round(bankUpi * 100) / 100,
-    total: Math.round((cashPetti + bankUpi) * 100) / 100,
+    total: Math.round((cashPetti + atm + bankUpi) * 100) / 100,
   };
 }
 
