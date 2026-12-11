@@ -63,7 +63,11 @@ export function DailyTab({
           </div>
           <div
             className={`text-sm font-bold mt-0.5 truncate ${
-              summary.netBalance >= 0 ? 'text-[var(--text-primary)]' : 'text-[#EF4444]'
+              summary.netBalance < 0
+                ? 'blink-negative'
+                : Math.abs(summary.netBalance) < 0.01
+                  ? 'blink-zero'
+                  : 'text-[var(--text-primary)]'
             }`}
           >
             {formatINR(summary.netBalance)}

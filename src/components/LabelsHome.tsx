@@ -153,7 +153,11 @@ export function LabelsHome({
                     </div>
                     <div
                       className={`text-sm font-bold ${
-                        balances.total >= 0 ? 'text-[var(--text-primary)]' : 'text-[#EF4444]'
+                        balances.total < 0
+                          ? 'blink-negative'
+                          : Math.abs(balances.total) < 0.01
+                            ? 'blink-zero'
+                            : 'text-[var(--text-primary)]'
                       }`}
                     >
                       {formatINR(balances.total, false)}

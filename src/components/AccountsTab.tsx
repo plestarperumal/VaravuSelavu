@@ -71,7 +71,15 @@ export function AccountsTab({ labelId, accounts, transactions }: AccountsTabProp
             <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
               Total Balance
             </div>
-            <div className="text-2xl font-bold text-[var(--text-primary)] mt-0.5">
+            <div
+              className={`text-2xl font-bold mt-0.5 ${
+                balances.total < 0
+                  ? 'blink-negative'
+                  : Math.abs(balances.total) < 0.01
+                    ? 'blink-zero'
+                    : 'text-[var(--text-primary)]'
+              }`}
+            >
               {formatINR(balances.total)}
             </div>
           </div>
@@ -86,7 +94,15 @@ export function AccountsTab({ labelId, accounts, transactions }: AccountsTabProp
               <Wallet className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
               <span className="truncate">Cash Petti</span>
             </div>
-            <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)] mt-1 truncate">
+            <div
+              className={`text-xs sm:text-sm font-bold mt-1 truncate ${
+                balances.cashPetti < 0
+                  ? 'blink-negative'
+                  : Math.abs(balances.cashPetti) < 0.01
+                    ? 'blink-zero'
+                    : 'text-[var(--text-primary)]'
+              }`}
+            >
               {formatINR(balances.cashPetti, false)}
             </div>
           </div>
@@ -96,7 +112,15 @@ export function AccountsTab({ labelId, accounts, transactions }: AccountsTabProp
               <CreditCard className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
               <span className="truncate">ATM</span>
             </div>
-            <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)] mt-1 truncate">
+            <div
+              className={`text-xs sm:text-sm font-bold mt-1 truncate ${
+                balances.atm < 0
+                  ? 'blink-negative'
+                  : Math.abs(balances.atm) < 0.01
+                    ? 'blink-zero'
+                    : 'text-[var(--text-primary)]'
+              }`}
+            >
               {formatINR(balances.atm, false)}
             </div>
           </div>
@@ -106,7 +130,15 @@ export function AccountsTab({ labelId, accounts, transactions }: AccountsTabProp
               <Landmark className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
               <span className="truncate">Bank / UPI</span>
             </div>
-            <div className="text-xs sm:text-sm font-bold text-[var(--text-primary)] mt-1 truncate">
+            <div
+              className={`text-xs sm:text-sm font-bold mt-1 truncate ${
+                balances.bankUpi < 0
+                  ? 'blink-negative'
+                  : Math.abs(balances.bankUpi) < 0.01
+                    ? 'blink-zero'
+                    : 'text-[var(--text-primary)]'
+              }`}
+            >
               {formatINR(balances.bankUpi, false)}
             </div>
           </div>
