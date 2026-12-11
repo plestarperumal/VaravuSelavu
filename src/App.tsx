@@ -287,14 +287,10 @@ export function App() {
                 alt="VaravuSelavu"
                 className="w-9 h-9 rounded-xl object-cover shadow border border-[var(--border-subtle)] shrink-0"
               />
-              <div className="min-w-0">
-                <h1 className="text-base font-bold tracking-tight text-[var(--text-primary)] leading-none truncate">
-                  VaravuSelavu
-                </h1>
-                <span className="text-[10px] text-[var(--text-muted)]">
-                  Home • Office • Shop
-                </span>
-              </div>
+              <h1 className="text-lg font-extrabold tracking-tight leading-none truncate">
+                <span style={{ color: 'var(--accent)' }}>Varavu</span>
+                <span className="text-[var(--text-primary)]">Selavu</span>
+              </h1>
             </div>
           )}
 
