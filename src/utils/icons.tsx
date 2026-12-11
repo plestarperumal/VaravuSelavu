@@ -64,10 +64,12 @@ import {
   Fan,
   Tv,
   Refrigerator,
+  IndianRupee,
   type LucideIcon,
 } from 'lucide-react';
 
 export const ICON_MAP: Record<string, LucideIcon> = {
+  IndianRupee,
   Store,
   Home,
   Briefcase,
