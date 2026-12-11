@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type {
   Account,
   AppSetting,
+  BNote,
   Budget,
   Category,
   LedgerLabel,
@@ -14,6 +15,7 @@ export class VaravuSelavuDB extends Dexie {
   categories!: Table<Category, string>;
   transactions!: Table<Transaction, string>;
   budgets!: Table<Budget, string>;
+  bnotes!: Table<BNote, string>;
   settings!: Table<AppSetting, string>;
 
   constructor() {
@@ -71,6 +73,16 @@ export class VaravuSelavuDB extends Dexie {
           );
         }
       });
+
+    this.version(3).stores({
+      labels: 'id, order',
+      accounts: 'id, labelId, accountType',
+      categories: 'id, type, order',
+      transactions: 'id, labelId, type, date, categoryId, accountId, isSample, createdAt',
+      budgets: 'id, labelId, targetId',
+      bnotes: 'id, labelId, done, createdAt',
+      settings: 'key',
+    });
   }
 }
 

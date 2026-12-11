@@ -4,6 +4,7 @@ import {
   BookOpen,
   PieChart,
   Wallet,
+  StickyNote,
   Target,
   Tags,
   Settings,
@@ -20,6 +21,7 @@ import { LabelsHome } from './components/LabelsHome';
 import { DailyTab } from './components/DailyTab';
 import { StatsTab } from './components/StatsTab';
 import { AccountsTab } from './components/AccountsTab';
+import { BNotesTab } from './components/BNotesTab';
 import { BudgetTab } from './components/BudgetTab';
 import { CategoriesTab } from './components/CategoriesTab';
 import { EntryModal } from './components/EntryModal';
@@ -29,6 +31,7 @@ const TABS: { id: TabId; label: string; icon: typeof BookOpen }[] = [
   { id: 'daily', label: 'Daily', icon: BookOpen },
   { id: 'stats', label: 'Stats', icon: PieChart },
   { id: 'accounts', label: 'Accounts', icon: Wallet },
+  { id: 'bnotes', label: 'B.Notes', icon: StickyNote },
   { id: 'budget', label: 'Budget', icon: Target },
   { id: 'categories', label: 'Category', icon: Tags },
 ];
@@ -69,6 +72,7 @@ export function App() {
   const categories = useLiveQuery(() => db.categories.toArray(), [], []);
   const transactions = useLiveQuery(() => db.transactions.toArray(), [], []);
   const budgets = useLiveQuery(() => db.budgets.toArray(), [], []);
+  const bnotes = useLiveQuery(() => db.bnotes.toArray(), [], []);
 
   const activeLabel = labels.find((l) => l.id === activeLabelId) ?? null;
 
@@ -81,6 +85,9 @@ export function App() {
   const labelBudgets = activeLabelId
     ? budgets.filter((b) => b.labelId === activeLabelId)
     : budgets;
+  const labelBNotes = activeLabelId
+    ? bnotes.filter((n) => n.labelId === activeLabelId)
+    : bnotes;
 
   const handleSelectLabel = (labelId: string) => {
     setActiveLabelId(labelId);
@@ -121,12 +128,13 @@ export function App() {
   const handleDeleteLabel = async (labelId: string) => {
     await db.transaction(
       'rw',
-      [db.labels, db.accounts, db.transactions, db.budgets],
+      [db.labels, db.accounts, db.transactions, db.budgets, db.bnotes],
       async () => {
         await db.labels.delete(labelId);
         await db.accounts.where('labelId').equals(labelId).delete();
         await db.transactions.where('labelId').equals(labelId).delete();
         await db.budgets.where('labelId').equals(labelId).delete();
+        await db.bnotes.where('labelId').equals(labelId).delete();
       },
     );
   };
@@ -314,6 +322,9 @@ export function App() {
                   transactions={labelTransactions}
                 />
               )}
+              {activeTab === 'bnotes' && (
+                <BNotesTab labelId={activeLabelId} notes={labelBNotes} />
+              )}
               {activeTab === 'budget' && (
                 <BudgetTab
                   monthKey={monthKey}
@@ -334,7 +345,7 @@ export function App() {
         {/* Floating + Button & Bottom Nav only when a label is selected */}
         {activeLabelId && (
           <>
-            {activeTab !== 'categories' && (
+            {activeTab !== 'categories' && activeTab !== 'bnotes' && (
               <button
                 type="button"
                 onClick={openNewEntry}
@@ -345,7 +356,7 @@ export function App() {
               </button>
             )}
 
-            <nav className="sticky bottom-0 z-30 bg-[var(--bg-header)] backdrop-blur-md border-t border-[var(--border-subtle)] px-1 pt-1.5 safe-bottom grid grid-cols-5">
+            <nav className="sticky bottom-0 z-30 bg-[var(--bg-header)] backdrop-blur-md border-t border-[var(--border-subtle)] px-1 pt-1.5 safe-bottom grid grid-cols-6">
               {TABS.map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;

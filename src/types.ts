@@ -67,4 +67,13 @@ export interface PettiDenominations {
   coins: number;
 }
 
-export type TabId = 'daily' | 'stats' | 'accounts' | 'budget' | 'categories';
+export interface BNote {
+  id: string;
+  labelId: string;
+  title: string;
+  amount: number;
+  done: boolean;
+  createdAt: number;
+}
+
+export type TabId = 'daily' | 'stats' | 'accounts' | 'bnotes' | 'budget' | 'categories';
