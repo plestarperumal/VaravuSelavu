@@ -5,6 +5,7 @@ import type { Category, CategoryType } from '../types';
 import { AVAILABLE_ICONS, CategoryIcon } from '../utils/icons';
 
 interface CategoriesTabProps {
+  labelId: string;
   categories: Category[];
 }
 
@@ -19,7 +20,7 @@ const PRESET_COLORS = [
   '#F97316',
 ];
 
-export function CategoriesTab({ categories }: CategoriesTabProps) {
+export function CategoriesTab({ labelId, categories }: CategoriesTabProps) {
   const [catTypeFilter, setCatTypeFilter] = useState<CategoryType>('selavu');
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -58,6 +59,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
     const maxOrder = filtered.reduce((m, c) => Math.max(m, c.order), 0);
     await db.categories.put({
       id: `custom_${Date.now()}`,
+      labelId,
       name: trimmed,
       type: catTypeFilter,
       icon,

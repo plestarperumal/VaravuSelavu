@@ -13,7 +13,12 @@ import {
   Sun,
   Moon,
 } from 'lucide-react';
-import { createAccountsForLabel, db, initializeDatabase } from './db';
+import {
+  createAccountsForLabel,
+  createCategoriesForLabel,
+  db,
+  initializeDatabase,
+} from './db';
 import type { LedgerLabel, TabId, Transaction } from './types';
 import { getMonthKey } from './utils/finance';
 import { CategoryIcon } from './utils/icons';
@@ -79,6 +84,9 @@ export function App() {
   const labelAccounts = activeLabelId
     ? accounts.filter((a) => a.labelId === activeLabelId)
     : accounts;
+  const labelCategories = activeLabelId
+    ? categories.filter((c) => c.labelId === activeLabelId)
+    : categories;
   const labelTransactions = activeLabelId
     ? transactions.filter((t) => t.labelId === activeLabelId)
     : transactions;
@@ -97,7 +105,7 @@ export function App() {
   const handleAddLabel = async (input: Omit<LedgerLabel, 'id' | 'order'>) => {
     const id = `label_${Date.now()}`;
     const maxOrder = labels.reduce((m, l) => Math.max(m, l.order), 0);
-    await db.transaction('rw', [db.labels, db.accounts], async () => {
+    await db.transaction('rw', [db.labels, db.accounts, db.categories], async () => {
       await db.labels.put({
         id,
         name: input.name,
@@ -107,6 +115,7 @@ export function App() {
         order: maxOrder + 1,
       });
       await db.accounts.bulkPut(createAccountsForLabel(id));
+      await db.categories.bulkPut(createCategoriesForLabel(id));
     });
   };
 
@@ -128,10 +137,11 @@ export function App() {
   const handleDeleteLabel = async (labelId: string) => {
     await db.transaction(
       'rw',
-      [db.labels, db.accounts, db.transactions, db.budgets, db.bnotes],
+      [db.labels, db.accounts, db.categories, db.transactions, db.budgets, db.bnotes],
       async () => {
         await db.labels.delete(labelId);
         await db.accounts.where('labelId').equals(labelId).delete();
+        await db.categories.where('labelId').equals(labelId).delete();
         await db.transactions.where('labelId').equals(labelId).delete();
         await db.budgets.where('labelId').equals(labelId).delete();
         await db.bnotes.where('labelId').equals(labelId).delete();
@@ -302,7 +312,7 @@ export function App() {
                   monthKey={monthKey}
                   onMonthChange={setMonthKey}
                   transactions={labelTransactions}
-                  categories={categories}
+                  categories={labelCategories}
                   onEditTransaction={openEditEntry}
                 />
               )}
@@ -311,7 +321,7 @@ export function App() {
                   monthKey={monthKey}
                   onMonthChange={setMonthKey}
                   transactions={labelTransactions}
-                  categories={categories}
+                  categories={labelCategories}
                   onEditTransaction={openEditEntry}
                 />
               )}
@@ -330,13 +340,13 @@ export function App() {
                   monthKey={monthKey}
                   onMonthChange={setMonthKey}
                   transactions={labelTransactions}
-                  categories={categories}
+                  categories={labelCategories}
                   budgets={labelBudgets}
                   onSaveBudget={handleSaveBudget}
                 />
               )}
               {activeTab === 'categories' && (
-                <CategoriesTab categories={categories} />
+                <CategoriesTab labelId={activeLabelId} categories={labelCategories} />
               )}
             </>
           )}
@@ -385,7 +395,8 @@ export function App() {
         {/* 3-Tap Entry Modal */}
         {entryOpen && activeLabelId && (
           <EntryModal
-            categories={categories}
+            labelId={activeLabelId}
+            categories={labelCategories}
             initialTransaction={editingTx}
             onSave={handleSaveTransaction}
             onDelete={handleDeleteTransaction}
@@ -399,7 +410,7 @@ export function App() {
         {/* Settings & Backup Modal */}
         {settingsOpen && (
           <SettingsModal
-            categories={categories}
+            categories={labelCategories}
             transactions={labelTransactions}
             onClose={() => setSettingsOpen(false)}
           />

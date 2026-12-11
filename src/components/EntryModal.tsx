@@ -17,6 +17,7 @@ import { formatINR } from '../utils/currency';
 import { AVAILABLE_ICONS, CategoryIcon } from '../utils/icons';
 
 interface EntryModalProps {
+  labelId: string;
   categories: Category[];
   initialTransaction?: Transaction | null;
   onSave: (tx: Omit<Transaction, 'id' | 'labelId' | 'createdAt' | 'isSample'> & { id?: string }) => Promise<void>;
@@ -70,6 +71,7 @@ async function compressImageToDataUrl(file: File): Promise<string> {
 }
 
 export function EntryModal({
+  labelId,
   categories,
   initialTransaction,
   onSave,
@@ -184,6 +186,7 @@ export function EntryModal({
       const maxOrder = filteredCategories.reduce((m, c) => Math.max(m, c.order), 0);
       await db.categories.put({
         id,
+        labelId,
         name: trimmed,
         type: activeCatType,
         icon: catIcon,

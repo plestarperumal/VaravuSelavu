@@ -23,6 +23,7 @@ export interface Account {
 
 export interface Category {
   id: string;
+  labelId: string;
   name: string;
   type: CategoryType;
   icon: string;

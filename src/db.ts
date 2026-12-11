@@ -83,6 +83,25 @@ export class VaravuSelavuDB extends Dexie {
       bnotes: 'id, labelId, done, createdAt',
       settings: 'key',
     });
+
+    this.version(4)
+      .stores({
+        labels: 'id, order',
+        accounts: 'id, labelId, accountType',
+        categories: 'id, labelId, type, order',
+        transactions: 'id, labelId, type, date, categoryId, accountId, isSample, createdAt',
+        budgets: 'id, labelId, targetId',
+        bnotes: 'id, labelId, done, createdAt',
+        settings: 'key',
+      })
+      .upgrade(async (tx) => {
+        const oldCats = await tx.table('categories').toArray();
+        for (const c of oldCats) {
+          if (!c.labelId) {
+            await tx.table('categories').update(c.id, { labelId: 'shop' });
+          }
+        }
+      });
   }
 }
 
@@ -142,23 +161,61 @@ export function createAccountsForLabel(labelId: string): Account[] {
 }
 
 export const DEFAULT_CATEGORIES: Category[] = [
-  // Varavu (Income)
-  { id: 'v_counter', name: 'Counter Sales', type: 'varavu', icon: 'Store', color: '#10B981', order: 1 },
-  { id: 'v_upi', name: 'UPI Sales', type: 'varavu', icon: 'Smartphone', color: '#34D399', order: 2 },
-  { id: 'v_wholesale', name: 'Wholesale Order', type: 'varavu', icon: 'Package', color: '#059669', order: 3 },
-  { id: 'v_scrap', name: 'Scrap/Box Sale', type: 'varavu', icon: 'Recycle', color: '#6EE7B7', order: 4 },
-  { id: 'v_other', name: 'Other Income', type: 'varavu', icon: 'PlusCircle', color: '#14B8A6', order: 5 },
+  // Varavu (Income) — Shop
+  { id: 'v_counter', labelId: 'shop', name: 'Counter Sales', type: 'varavu', icon: 'Store', color: '#10B981', order: 1 },
+  { id: 'v_upi', labelId: 'shop', name: 'UPI Sales', type: 'varavu', icon: 'Smartphone', color: '#34D399', order: 2 },
+  { id: 'v_wholesale', labelId: 'shop', name: 'Wholesale Order', type: 'varavu', icon: 'Package', color: '#059669', order: 3 },
+  { id: 'v_scrap', labelId: 'shop', name: 'Scrap/Box Sale', type: 'varavu', icon: 'Recycle', color: '#6EE7B7', order: 4 },
+  { id: 'v_other', labelId: 'shop', name: 'Other Income', type: 'varavu', icon: 'PlusCircle', color: '#14B8A6', order: 5 },
 
-  // Selavu (Expense)
-  { id: 's_sarakku', name: 'Sarakku (Stock)', type: 'selavu', icon: 'ShoppingBag', color: '#EF4444', order: 1 },
-  { id: 's_staff', name: 'Staff Bata/Salary', type: 'selavu', icon: 'Users', color: '#F97316', order: 2 },
-  { id: 's_rent', name: 'Shop/Home Rent', type: 'selavu', icon: 'Home', color: '#EC4899', order: 3 },
-  { id: 's_eb', name: 'EB/Utilities', type: 'selavu', icon: 'Zap', color: '#EAB308', order: 4 },
-  { id: 's_tea', name: 'Tea & Snacks', type: 'selavu', icon: 'Coffee', color: '#F59E0B', order: 5 },
-  { id: 's_transport', name: 'Transport/Auto', type: 'selavu', icon: 'Truck', color: '#8B5CF6', order: 6 },
-  { id: 's_packaging', name: 'Packaging/Covers', type: 'selavu', icon: 'Box', color: '#06B6D4', order: 7 },
-  { id: 's_maintenance', name: 'Maintenance', type: 'selavu', icon: 'Wrench', color: '#64748B', order: 8 },
+  // Selavu (Expense) — Shop
+  { id: 's_sarakku', labelId: 'shop', name: 'Sarakku (Stock)', type: 'selavu', icon: 'ShoppingBag', color: '#EF4444', order: 1 },
+  { id: 's_staff', labelId: 'shop', name: 'Staff Bata/Salary', type: 'selavu', icon: 'Users', color: '#F97316', order: 2 },
+  { id: 's_rent', labelId: 'shop', name: 'Shop Rent', type: 'selavu', icon: 'Home', color: '#EC4899', order: 3 },
+  { id: 's_eb', labelId: 'shop', name: 'EB/Utilities', type: 'selavu', icon: 'Zap', color: '#EAB308', order: 4 },
+  { id: 's_tea', labelId: 'shop', name: 'Tea & Snacks', type: 'selavu', icon: 'Coffee', color: '#F59E0B', order: 5 },
+  { id: 's_transport', labelId: 'shop', name: 'Transport/Auto', type: 'selavu', icon: 'Truck', color: '#8B5CF6', order: 6 },
+  { id: 's_packaging', labelId: 'shop', name: 'Packaging/Covers', type: 'selavu', icon: 'Box', color: '#06B6D4', order: 7 },
+  { id: 's_maintenance', labelId: 'shop', name: 'Maintenance', type: 'selavu', icon: 'Wrench', color: '#64748B', order: 8 },
 ];
+
+export function createCategoriesForLabel(labelId: string): Category[] {
+  if (labelId === 'shop') {
+    return DEFAULT_CATEGORIES;
+  }
+  if (labelId === 'home') {
+    return [
+      { id: 'home_v_salary', labelId: 'home', name: 'Salary / Income', type: 'varavu', icon: 'Banknote', color: '#10B981', order: 1 },
+      { id: 'home_v_other', labelId: 'home', name: 'Other Income', type: 'varavu', icon: 'PlusCircle', color: '#14B8A6', order: 2 },
+      { id: 'home_s_veg', labelId: 'home', name: 'Vegetables', type: 'selavu', icon: 'Carrot', color: '#10B981', order: 1 },
+      { id: 'home_s_dairy', labelId: 'home', name: 'Dairy & Milk', type: 'selavu', icon: 'Milk', color: '#3B82F6', order: 2 },
+      { id: 'home_s_fruits', labelId: 'home', name: 'Fruits', type: 'selavu', icon: 'Apple', color: '#EF4444', order: 3 },
+      { id: 'home_s_rice', labelId: 'home', name: 'Rice & Groceries', type: 'selavu', icon: 'Wheat', color: '#F59E0B', order: 4 },
+      { id: 'home_s_eb', labelId: 'home', name: 'EB / Water / Gas', type: 'selavu', icon: 'Flame', color: '#F97316', order: 5 },
+      { id: 'home_s_rent', labelId: 'home', name: 'Home Rent', type: 'selavu', icon: 'Home', color: '#EC4899', order: 6 },
+      { id: 'home_s_med', labelId: 'home', name: 'Medical', type: 'selavu', icon: 'HeartPulse', color: '#EF4444', order: 7 },
+      { id: 'home_s_house', labelId: 'home', name: 'Household', type: 'selavu', icon: 'Sofa', color: '#8B5CF6', order: 8 },
+    ];
+  }
+  if (labelId === 'office') {
+    return [
+      { id: 'office_v_client', labelId: 'office', name: 'Client Payment', type: 'varavu', icon: 'Briefcase', color: '#10B981', order: 1 },
+      { id: 'office_v_other', labelId: 'office', name: 'Other Income', type: 'varavu', icon: 'PlusCircle', color: '#14B8A6', order: 2 },
+      { id: 'office_s_staff', labelId: 'office', name: 'Staff Salary', type: 'selavu', icon: 'Users', color: '#F97316', order: 1 },
+      { id: 'office_s_rent', labelId: 'office', name: 'Office Rent', type: 'selavu', icon: 'Building2', color: '#EC4899', order: 2 },
+      { id: 'office_s_net', labelId: 'office', name: 'EB / Internet', type: 'selavu', icon: 'Wifi', color: '#3B82F6', order: 3 },
+      { id: 'office_s_tea', labelId: 'office', name: 'Tea & Snacks', type: 'selavu', icon: 'Coffee', color: '#F59E0B', order: 4 },
+      { id: 'office_s_print', labelId: 'office', name: 'Stationery', type: 'selavu', icon: 'Receipt', color: '#8B5CF6', order: 5 },
+      { id: 'office_s_travel', labelId: 'office', name: 'Transport', type: 'selavu', icon: 'Car', color: '#06B6D4', order: 6 },
+    ];
+  }
+  return [
+    { id: `${labelId}_v_in`, labelId, name: 'Income', type: 'varavu', icon: 'PlusCircle', color: '#10B981', order: 1 },
+    { id: `${labelId}_s_exp`, labelId, name: 'Expense', type: 'selavu', icon: 'Tag', color: '#EF4444', order: 1 },
+    { id: `${labelId}_s_bill`, labelId, name: 'Bills', type: 'selavu', icon: 'Receipt', color: '#F59E0B', order: 2 },
+    { id: `${labelId}_s_other`, labelId, name: 'Other', type: 'selavu', icon: 'CircleDot', color: '#64748B', order: 3 },
+  ];
+}
 
 function formatYMD(date: Date): string {
   const y = date.getFullYear();
@@ -366,13 +423,17 @@ export async function initializeDatabase(): Promise<void> {
         await db.transactions.bulkDelete(sampleKeys);
       }
 
+      // Ensure every label has its own categories
+      const labelsList = await db.labels.toArray();
+      for (const lbl of labelsList) {
+        const catCount = await db.categories.where('labelId').equals(lbl.id).count();
+        if (catCount === 0) {
+          await db.categories.bulkPut(createCategoriesForLabel(lbl.id));
+        }
+      }
+
       const seeded = await db.settings.get('seeded');
       if (!seeded?.value) {
-        const existingCat = await db.categories.count();
-        if (existingCat === 0) {
-          await db.categories.bulkPut(DEFAULT_CATEGORIES);
-        }
-
         const existingBudgets = await db.budgets.count();
         if (existingBudgets === 0) {
           await db.budgets.bulkPut(DEFAULT_BUDGETS);
