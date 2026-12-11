@@ -286,7 +286,8 @@ export function SettingsModal({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="w-full py-2.5 rounded-xl bg-[#10B981] text-black font-semibold text-xs flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
             >
               <Download className="w-4 h-4" />
               <span>Export & Share CSV</span>

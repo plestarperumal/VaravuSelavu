@@ -12,6 +12,8 @@ import {
   ArrowLeft,
   Sun,
   Moon,
+  Palette,
+  Check,
 } from 'lucide-react';
 import {
   createAccountsForLabel,
@@ -41,12 +43,27 @@ const TABS: { id: TabId; label: string; icon: typeof BookOpen }[] = [
   { id: 'categories', label: 'Category', icon: Tags },
 ];
 
+const THEME_COLORS = [
+  { name: 'Emerald', hex: '#10B981', fg: '#000000' },
+  { name: 'Ocean Blue', hex: '#3B82F6', fg: '#FFFFFF' },
+  { name: 'Royal Purple', hex: '#8B5CF6', fg: '#FFFFFF' },
+  { name: 'Indigo', hex: '#6366F1', fg: '#FFFFFF' },
+  { name: 'Teal', hex: '#14B8A6', fg: '#000000' },
+  { name: 'Amber Gold', hex: '#F59E0B', fg: '#000000' },
+  { name: 'Orange', hex: '#F97316', fg: '#FFFFFF' },
+  { name: 'Rose Pink', hex: '#EC4899', fg: '#FFFFFF' },
+];
+
 export function App() {
   const [ready, setReady] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem('vs_theme');
-    return saved === 'light' ? 'light' : 'dark';
+    return saved === 'dark' ? 'dark' : 'light';
   });
+  const [accentHex, setAccentHex] = useState<string>(() => {
+    return localStorage.getItem('vs_accent') || '#10B981';
+  });
+  const [themePickerOpen, setThemePickerOpen] = useState(false);
   const [activeLabelId, setActiveLabelId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabId>('daily');
   const [monthKey, setMonthKey] = useState<string>(() => getMonthKey(new Date()));
@@ -67,6 +84,15 @@ export function App() {
       metaTheme.setAttribute('content', theme === 'dark' ? '#121212' : '#ffffff');
     }
   }, [theme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const matched = THEME_COLORS.find((c) => c.hex === accentHex) ?? THEME_COLORS[0];
+    root.style.setProperty('--accent', matched.hex);
+    root.style.setProperty('--accent-soft', `${matched.hex}24`);
+    root.style.setProperty('--accent-fg', matched.fg);
+    localStorage.setItem('vs_accent', matched.hex);
+  }, [accentHex]);
 
   useEffect(() => {
     initializeDatabase().then(() => setReady(true));
@@ -275,6 +301,16 @@ export function App() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
+              onClick={() => setThemePickerOpen((prev) => !prev)}
+              className="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:text-[var(--text-primary)] active:scale-95 transition"
+              style={{ color: 'var(--accent)' }}
+              aria-label="Choose Theme Color"
+              title="Choose Theme Color"
+            >
+              <Palette className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
               onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               className="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95 transition"
               aria-label="Toggle Dark/Light Mode"
@@ -359,7 +395,11 @@ export function App() {
               <button
                 type="button"
                 onClick={openNewEntry}
-                className="fixed bottom-20 right-4 sm:right-[calc(50%-220px)] z-40 w-14 h-14 rounded-2xl bg-[#10B981] hover:bg-emerald-400 text-black shadow-lg shadow-emerald-500/25 flex items-center justify-center active:scale-95 transition"
+                className="fixed bottom-20 right-4 sm:right-[calc(50%-220px)] z-40 w-14 h-14 rounded-2xl shadow-lg flex items-center justify-center active:scale-95 transition"
+                style={{
+                  backgroundColor: 'var(--accent)',
+                  color: 'var(--accent-fg)',
+                }}
                 aria-label="Add new transaction"
               >
                 <Plus className="w-7 h-7 stroke-[2.5]" />
@@ -377,9 +417,10 @@ export function App() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition ${
                       active
-                        ? 'text-[#10B981]'
+                        ? ''
                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
+                    style={active ? { color: 'var(--accent)' } : undefined}
                   >
                     <Icon className="w-5 h-5" />
                     <span className="text-[10px] font-semibold mt-1 truncate max-w-full">
@@ -414,6 +455,58 @@ export function App() {
             transactions={labelTransactions}
             onClose={() => setSettingsOpen(false)}
           />
+        )}
+
+        {/* Theme Color Picker Modal */}
+        {themePickerOpen && (
+          <div
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-16 px-4"
+            onClick={() => setThemePickerOpen(false)}
+          >
+            <div
+              className="w-full max-w-[380px] bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] p-4 shadow-2xl space-y-3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                  App Theme Color
+                </h3>
+                <span className="text-[11px] text-[var(--text-muted)]">
+                  Applies everywhere
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-2.5">
+                {THEME_COLORS.map((c) => {
+                  const selected = accentHex === c.hex;
+                  return (
+                    <button
+                      key={c.hex}
+                      type="button"
+                      onClick={() => {
+                        setAccentHex(c.hex);
+                        setThemePickerOpen(false);
+                      }}
+                      className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border transition ${
+                        selected
+                          ? 'border-[var(--text-primary)] bg-[var(--bg-surface-2)]'
+                          : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      <span
+                        className="w-8 h-8 rounded-full flex items-center justify-center shadow"
+                        style={{ backgroundColor: c.hex, color: c.fg }}
+                      >
+                        {selected && <Check className="w-4 h-4 stroke-[3]" />}
+                      </span>
+                      <span className="text-[10px] font-medium text-[var(--text-secondary)] truncate max-w-full">
+                        {c.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

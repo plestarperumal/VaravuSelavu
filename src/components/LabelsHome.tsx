@@ -222,7 +222,7 @@ export function LabelsHome({
         onClick={openAddModal}
         className="w-full py-3.5 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-semibold flex items-center justify-center gap-2 transition"
       >
-        <Plus className="w-4 h-4 text-[#10B981]" />
+        <Plus className="w-4 h-4" style={{ color: 'var(--accent)' }} />
         <span>Add New Label (e.g. Personal, Godown)</span>
       </button>
 
@@ -320,7 +320,8 @@ export function LabelsHome({
               type="button"
               onClick={handleSave}
               disabled={!name.trim()}
-              className="w-full py-3 rounded-2xl bg-[#10B981] text-black font-bold text-sm disabled:opacity-40"
+              className="w-full py-3 rounded-2xl font-bold text-sm disabled:opacity-40"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
             >
               {editingLabelId ? 'Update Label' : 'Create Label'}
             </button>

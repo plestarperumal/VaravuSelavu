@@ -100,7 +100,8 @@ export function BudgetTab({
               <button
                 type="button"
                 onClick={() => commitEdit('overall')}
-                className="px-2.5 py-1 rounded-lg bg-[#10B981] text-black text-xs font-bold"
+                className="px-2.5 py-1 rounded-lg text-xs font-bold"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
               >
                 Save
               </button>
@@ -205,7 +206,8 @@ export function BudgetTab({
                       <button
                         type="button"
                         onClick={() => commitEdit(cat.id)}
-                        className="px-2 py-1 rounded-lg bg-[#10B981] text-black text-xs font-bold"
+                        className="px-2 py-1 rounded-lg text-xs font-bold"
+                        style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
                       >
                         OK
                       </button>

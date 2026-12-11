@@ -146,7 +146,8 @@ export function BNotesTab({ labelId, notes }: BNotesTabProps) {
             type="button"
             onClick={handleSave}
             disabled={!title.trim()}
-            className="px-3 py-2.5 rounded-xl bg-[#10B981] text-black text-xs font-bold flex items-center gap-1 disabled:opacity-40 shrink-0"
+            className="px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1 disabled:opacity-40 shrink-0"
+            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{editingId ? 'Update' : 'Add'}</span>

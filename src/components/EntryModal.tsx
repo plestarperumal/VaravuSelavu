@@ -467,20 +467,31 @@ export function EntryModal({
             </div>
           ) : (
             <div className="grid grid-cols-3 gap-1.5">
-              {ACCOUNT_OPTIONS.map((acc) => (
-                <button
-                  key={acc.id}
-                  type="button"
-                  onClick={() => setAccountId(acc.id)}
-                  className={`py-2.5 px-2 rounded-xl text-xs font-semibold border transition truncate ${
-                    accountId === acc.id
-                      ? 'bg-[#10B981]/15 border-[#10B981] text-[#10B981]'
-                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]'
-                  }`}
-                >
-                  {acc.label}
-                </button>
-              ))}
+              {ACCOUNT_OPTIONS.map((acc) => {
+                const selected = accountId === acc.id;
+                return (
+                  <button
+                    key={acc.id}
+                    type="button"
+                    onClick={() => setAccountId(acc.id)}
+                    className={`py-2.5 px-2 rounded-xl text-xs font-semibold border transition truncate ${
+                      selected
+                        ? 'text-[var(--accent)]'
+                        : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]'
+                    }`}
+                    style={
+                      selected
+                        ? {
+                            backgroundColor: 'var(--accent-soft)',
+                            borderColor: 'var(--accent)',
+                          }
+                        : undefined
+                    }
+                  >
+                    {acc.label}
+                  </button>
+                );
+              })}
             </div>
           )}
 
@@ -493,7 +504,11 @@ export function EntryModal({
                   <button
                     type="button"
                     onClick={openAddCategory}
-                    className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#10B981]/15 text-[#10B981] text-[11px] font-semibold"
+                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent)',
+                    }}
                   >
                     <Plus className="w-3 h-3" />
                     <span>Add</span>
@@ -541,7 +556,11 @@ export function EntryModal({
                       type="button"
                       onClick={handleSaveCategory}
                       disabled={!catName.trim()}
-                      className="px-3 py-2 rounded-xl bg-[#10B981] text-black text-xs font-bold disabled:opacity-40"
+                      className="px-3 py-2 rounded-xl text-xs font-bold disabled:opacity-40"
+                      style={{
+                        backgroundColor: 'var(--accent)',
+                        color: 'var(--accent-fg)',
+                      }}
                     >
                       {editingCatId ? 'Update' : 'Save'}
                     </button>
@@ -590,9 +609,10 @@ export function EntryModal({
                         }
                         className={`w-full flex flex-col items-center justify-center p-2 rounded-xl border text-center transition ${
                           selected
-                            ? 'bg-[var(--bg-surface)] border-[#10B981] text-[var(--text-primary)]'
+                            ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
                             : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                         }`}
+                        style={selected ? { borderColor: 'var(--accent)' } : undefined}
                       >
                         <div
                           className="w-7 h-7 rounded-lg flex items-center justify-center mb-1"
@@ -715,7 +735,11 @@ export function EntryModal({
             type="button"
             onClick={handleSubmit}
             disabled={saving}
-            className="w-full py-3 rounded-2xl bg-[#10B981] hover:bg-emerald-400 text-black font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition disabled:opacity-50"
+            className="w-full py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition disabled:opacity-50"
+            style={{
+              backgroundColor: 'var(--accent)',
+              color: 'var(--accent-fg)',
+            }}
           >
             <Check className="w-4 h-4" />
             <span>{saving ? 'Saving...' : isEditing ? 'Update Entry' : 'Save Entry'}</span>
