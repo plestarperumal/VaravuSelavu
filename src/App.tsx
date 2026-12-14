@@ -44,14 +44,22 @@ const TABS: { id: TabId; label: string; icon: typeof BookOpen }[] = [
 ];
 
 const THEME_COLORS = [
+  { name: 'White', hex: '#FFFFFF', fg: '#000000' },
+  { name: 'Black', hex: '#111111', fg: '#FFFFFF' },
   { name: 'Emerald', hex: '#10B981', fg: '#000000' },
-  { name: 'Ocean Blue', hex: '#3B82F6', fg: '#FFFFFF' },
-  { name: 'Royal Purple', hex: '#8B5CF6', fg: '#FFFFFF' },
-  { name: 'Indigo', hex: '#6366F1', fg: '#FFFFFF' },
   { name: 'Teal', hex: '#14B8A6', fg: '#000000' },
-  { name: 'Amber Gold', hex: '#F59E0B', fg: '#000000' },
-  { name: 'Orange', hex: '#F97316', fg: '#FFFFFF' },
+  { name: 'Cyan', hex: '#06B6D4', fg: '#000000' },
+  { name: 'Sky Blue', hex: '#0EA5E9', fg: '#FFFFFF' },
+  { name: 'Ocean Blue', hex: '#3B82F6', fg: '#FFFFFF' },
+  { name: 'Indigo', hex: '#6366F1', fg: '#FFFFFF' },
+  { name: 'Royal Purple', hex: '#8B5CF6', fg: '#FFFFFF' },
+  { name: 'Fuchsia', hex: '#D946EF', fg: '#FFFFFF' },
   { name: 'Rose Pink', hex: '#EC4899', fg: '#FFFFFF' },
+  { name: 'Crimson', hex: '#EF4444', fg: '#FFFFFF' },
+  { name: 'Coral', hex: '#F43F5E', fg: '#FFFFFF' },
+  { name: 'Orange', hex: '#F97316', fg: '#FFFFFF' },
+  { name: 'Amber Gold', hex: '#F59E0B', fg: '#000000' },
+  { name: 'Lime', hex: '#84CC16', fg: '#000000' },
 ];
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -105,34 +113,90 @@ export function App() {
     }
     localStorage.setItem('vs_theme', theme);
 
-    const matched = THEME_COLORS.find((c) => c.hex === accentHex) ?? THEME_COLORS[0];
+    const matched = THEME_COLORS.find((c) => c.hex === accentHex) ?? THEME_COLORS[2];
     const [ar, ag, ab] = hexToRgb(matched.hex);
-
-    root.style.setProperty('--accent', matched.hex);
-    root.style.setProperty('--accent-soft', `rgba(${ar}, ${ag}, ${ab}, 0.16)`);
-    root.style.setProperty('--accent-fg', matched.fg);
     localStorage.setItem('vs_accent', matched.hex);
 
-    if (isDark) {
-      const bgApp = mixHex('#0f1115', matched.hex, 0.14);
-      root.style.setProperty('--bg-outer', mixHex('#08090c', matched.hex, 0.10));
-      root.style.setProperty('--bg-app', bgApp);
-      root.style.setProperty('--bg-surface', mixHex('#161920', matched.hex, 0.18));
-      root.style.setProperty('--bg-surface-2', mixHex('#1d212a', matched.hex, 0.22));
-      root.style.setProperty('--bg-header', mixRgba('#0f1115', matched.hex, 0.16, 0.94));
-      root.style.setProperty('--bg-input', mixHex('#0b0d11', matched.hex, 0.14));
-      root.style.setProperty('--border-subtle', `rgba(${ar}, ${ag}, ${ab}, 0.24)`);
-      root.style.setProperty('--border-strong', `rgba(${ar}, ${ag}, ${ab}, 0.42)`);
+    if (matched.hex === '#FFFFFF') {
+      // Pure White theme
+      if (isDark) {
+        root.style.setProperty('--accent', '#FFFFFF');
+        root.style.setProperty('--accent-soft', 'rgba(255, 255, 255, 0.14)');
+        root.style.setProperty('--accent-fg', '#000000');
+        root.style.setProperty('--bg-outer', '#09090b');
+        root.style.setProperty('--bg-app', '#121212');
+        root.style.setProperty('--bg-surface', '#1e1e1e');
+        root.style.setProperty('--bg-surface-2', '#262626');
+        root.style.setProperty('--bg-header', 'rgba(18, 18, 18, 0.94)');
+        root.style.setProperty('--bg-input', '#121212');
+        root.style.setProperty('--border-subtle', 'rgba(255, 255, 255, 0.10)');
+        root.style.setProperty('--border-strong', 'rgba(255, 255, 255, 0.22)');
+      } else {
+        root.style.setProperty('--accent', '#1e293b');
+        root.style.setProperty('--accent-soft', 'rgba(30, 41, 59, 0.10)');
+        root.style.setProperty('--accent-fg', '#FFFFFF');
+        root.style.setProperty('--bg-outer', '#f1f5f9');
+        root.style.setProperty('--bg-app', '#ffffff');
+        root.style.setProperty('--bg-surface', '#ffffff');
+        root.style.setProperty('--bg-surface-2', '#f8fafc');
+        root.style.setProperty('--bg-header', 'rgba(255, 255, 255, 0.96)');
+        root.style.setProperty('--bg-input', '#f1f5f9');
+        root.style.setProperty('--border-subtle', 'rgba(15, 23, 42, 0.10)');
+        root.style.setProperty('--border-strong', 'rgba(15, 23, 42, 0.22)');
+      }
+    } else if (matched.hex === '#111111') {
+      // Pure Black theme
+      if (isDark) {
+        root.style.setProperty('--accent', '#FFFFFF');
+        root.style.setProperty('--accent-soft', 'rgba(255, 255, 255, 0.15)');
+        root.style.setProperty('--accent-fg', '#000000');
+        root.style.setProperty('--bg-outer', '#000000');
+        root.style.setProperty('--bg-app', '#000000');
+        root.style.setProperty('--bg-surface', '#111111');
+        root.style.setProperty('--bg-surface-2', '#1a1a1a');
+        root.style.setProperty('--bg-header', 'rgba(0, 0, 0, 0.94)');
+        root.style.setProperty('--bg-input', '#0a0a0a');
+        root.style.setProperty('--border-subtle', 'rgba(255, 255, 255, 0.12)');
+        root.style.setProperty('--border-strong', 'rgba(255, 255, 255, 0.28)');
+      } else {
+        root.style.setProperty('--accent', '#111111');
+        root.style.setProperty('--accent-soft', 'rgba(17, 17, 17, 0.10)');
+        root.style.setProperty('--accent-fg', '#FFFFFF');
+        root.style.setProperty('--bg-outer', '#e5e7eb');
+        root.style.setProperty('--bg-app', '#f3f4f6');
+        root.style.setProperty('--bg-surface', '#ffffff');
+        root.style.setProperty('--bg-surface-2', '#e5e7eb');
+        root.style.setProperty('--bg-header', 'rgba(243, 244, 246, 0.95)');
+        root.style.setProperty('--bg-input', '#f3f4f6');
+        root.style.setProperty('--border-subtle', 'rgba(17, 17, 17, 0.12)');
+        root.style.setProperty('--border-strong', 'rgba(17, 17, 17, 0.26)');
+      }
     } else {
-      const bgApp = mixHex('#ffffff', matched.hex, 0.08);
-      root.style.setProperty('--bg-outer', mixHex('#e5e7eb', matched.hex, 0.14));
-      root.style.setProperty('--bg-app', bgApp);
-      root.style.setProperty('--bg-surface', mixHex('#ffffff', matched.hex, 0.03));
-      root.style.setProperty('--bg-surface-2', mixHex('#ffffff', matched.hex, 0.11));
-      root.style.setProperty('--bg-header', mixRgba('#ffffff', matched.hex, 0.09, 0.94));
-      root.style.setProperty('--bg-input', mixHex('#ffffff', matched.hex, 0.09));
-      root.style.setProperty('--border-subtle', `rgba(${ar}, ${ag}, ${ab}, 0.20)`);
-      root.style.setProperty('--border-strong', `rgba(${ar}, ${ag}, ${ab}, 0.38)`);
+      root.style.setProperty('--accent', matched.hex);
+      root.style.setProperty('--accent-soft', `rgba(${ar}, ${ag}, ${ab}, 0.16)`);
+      root.style.setProperty('--accent-fg', matched.fg);
+
+      if (isDark) {
+        const bgApp = mixHex('#0f1115', matched.hex, 0.14);
+        root.style.setProperty('--bg-outer', mixHex('#08090c', matched.hex, 0.10));
+        root.style.setProperty('--bg-app', bgApp);
+        root.style.setProperty('--bg-surface', mixHex('#161920', matched.hex, 0.18));
+        root.style.setProperty('--bg-surface-2', mixHex('#1d212a', matched.hex, 0.22));
+        root.style.setProperty('--bg-header', mixRgba('#0f1115', matched.hex, 0.16, 0.94));
+        root.style.setProperty('--bg-input', mixHex('#0b0d11', matched.hex, 0.14));
+        root.style.setProperty('--border-subtle', `rgba(${ar}, ${ag}, ${ab}, 0.24)`);
+        root.style.setProperty('--border-strong', `rgba(${ar}, ${ag}, ${ab}, 0.42)`);
+      } else {
+        const bgApp = mixHex('#ffffff', matched.hex, 0.08);
+        root.style.setProperty('--bg-outer', mixHex('#e5e7eb', matched.hex, 0.14));
+        root.style.setProperty('--bg-app', bgApp);
+        root.style.setProperty('--bg-surface', mixHex('#ffffff', matched.hex, 0.03));
+        root.style.setProperty('--bg-surface-2', mixHex('#ffffff', matched.hex, 0.11));
+        root.style.setProperty('--bg-header', mixRgba('#ffffff', matched.hex, 0.09, 0.94));
+        root.style.setProperty('--bg-input', mixHex('#ffffff', matched.hex, 0.09));
+        root.style.setProperty('--border-subtle', `rgba(${ar}, ${ag}, ${ab}, 0.20)`);
+        root.style.setProperty('--border-strong', `rgba(${ar}, ${ag}, ${ab}, 0.38)`);
+      }
     }
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -536,7 +600,7 @@ export function App() {
                       }`}
                     >
                       <span
-                        className="w-8 h-8 rounded-full flex items-center justify-center shadow"
+                        className="w-8 h-8 rounded-full flex items-center justify-center shadow border border-black/15"
                         style={{ backgroundColor: c.hex, color: c.fg }}
                       >
                         {selected && <Check className="w-4 h-4 stroke-[3]" />}
