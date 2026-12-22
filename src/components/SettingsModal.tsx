@@ -51,8 +51,6 @@ export function SettingsModal({
 
   const restoreInputRef = useRef<HTMLInputElement>(null);
 
-  const sampleCount = transactions.filter((t) => t.isSample).length;
-
   const buildBackupJsonString = async (): Promise<string> => {
     const [labels, accounts, cats, txs, budgets, bnotes] = await Promise.all([
       db.labels.toArray(),
@@ -316,13 +314,6 @@ export function SettingsModal({
     }
   };
 
-  const handleClearSampleData = async () => {
-    const sampleIds = transactions.filter((t) => t.isSample).map((t) => t.id);
-    if (sampleIds.length === 0) return;
-    await db.transactions.bulkDelete(sampleIds);
-    setStatusMsg(`Cleared ${sampleIds.length} sample transactions.`);
-  };
-
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
       <div className="w-full max-w-[480px] max-h-[92dvh] bg-[var(--bg-surface-2)] rounded-t-3xl sm:rounded-3xl border border-[var(--border-subtle)] flex flex-col overflow-hidden shadow-2xl">
@@ -471,28 +462,6 @@ export function SettingsModal({
                 </button>
               </div>
             )}
-          </div>
-
-          {/* Clear Sample Data */}
-          <div className="bg-[var(--bg-surface)] rounded-2xl p-3.5 border border-[var(--border-subtle)] flex items-center justify-between gap-2">
-            <div>
-              <div className="text-sm font-semibold text-[var(--text-primary)]">
-                Sample Shop Data
-              </div>
-              <div className="text-[11px] text-[var(--text-muted)]">
-                {sampleCount > 0
-                  ? `${sampleCount} sample transactions active`
-                  : 'Sample data cleared'}
-              </div>
-            </div>
-            <button
-              type="button"
-              disabled={sampleCount === 0}
-              onClick={handleClearSampleData}
-              className="px-3 py-2 rounded-xl bg-red-500/15 text-[#EF4444] text-xs font-semibold disabled:opacity-40 shrink-0"
-            >
-              Clear Sample Data
-            </button>
           </div>
         </div>
       </div>
