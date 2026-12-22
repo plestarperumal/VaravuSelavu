@@ -558,6 +558,7 @@ export function App() {
         {/* Settings & Backup Modal */}
         {settingsOpen && (
           <SettingsModal
+            ledgerName={activeLabel?.name ?? 'All Ledgers'}
             categories={labelCategories}
             transactions={labelTransactions}
             onClose={() => setSettingsOpen(false)}
