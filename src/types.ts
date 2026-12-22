@@ -11,6 +11,8 @@ export interface LedgerLabel {
   icon: string;
   color: string;
   order: number;
+  defaultType?: 'varavu' | 'selavu';
+  defaultAccount?: AccountId;
 }
 
 export interface Account {

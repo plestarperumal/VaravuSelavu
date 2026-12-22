@@ -19,6 +19,8 @@ import { AVAILABLE_ICONS, CategoryIcon } from '../utils/icons';
 interface EntryModalProps {
   labelId: string;
   categories: Category[];
+  defaultType?: 'varavu' | 'selavu';
+  defaultAccount?: AccountId;
   initialTransaction?: Transaction | null;
   onSave: (tx: Omit<Transaction, 'id' | 'labelId' | 'createdAt' | 'isSample'> & { id?: string }) => Promise<void>;
   onDelete?: (id: string) => Promise<void>;
@@ -73,6 +75,8 @@ async function compressImageToDataUrl(file: File): Promise<string> {
 export function EntryModal({
   labelId,
   categories,
+  defaultType = 'selavu',
+  defaultAccount = 'bank_upi',
   initialTransaction,
   onSave,
   onDelete,
@@ -80,20 +84,25 @@ export function EntryModal({
 }: EntryModalProps) {
   const isEditing = Boolean(initialTransaction);
 
-  const [type, setType] = useState<TransactionType>(initialTransaction?.type ?? 'selavu');
+  const initialEntryType = initialTransaction?.type ?? defaultType;
+  const [type, setType] = useState<TransactionType>(initialEntryType);
   const [expr, setExpr] = useState<string>(
     initialTransaction ? String(initialTransaction.amount) : '',
   );
   const [categoryId, setCategoryId] = useState<string | null>(() => {
     if (initialTransaction) return initialTransaction.categoryId;
-    const firstSelavu = categories.find((c) => c.type === 'selavu');
-    return firstSelavu?.id ?? null;
+    const matchType = initialEntryType === 'varavu' ? 'varavu' : 'selavu';
+    const firstCat = categories
+      .filter((c) => c.type === matchType)
+      .sort((a, b) => a.order - b.order)[0];
+    return firstCat?.id ?? null;
   });
   const [accountId, setAccountId] = useState<AccountId>(
-    initialTransaction?.accountId ?? 'bank_upi',
+    initialTransaction?.accountId ?? defaultAccount,
   );
   const [toAccountId, setToAccountId] = useState<AccountId>(
-    initialTransaction?.toAccountId ?? 'cash_petti',
+    initialTransaction?.toAccountId ??
+      (defaultAccount === 'cash_petti' ? 'bank_upi' : 'cash_petti'),
   );
   const [date, setDate] = useState<string>(initialTransaction?.date ?? todayYMD());
   const [note, setNote] = useState<string>(initialTransaction?.note ?? '');

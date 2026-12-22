@@ -250,6 +250,8 @@ export function App() {
         icon: input.icon,
         color: input.color,
         order: maxOrder + 1,
+        defaultType: input.defaultType ?? 'selavu',
+        defaultAccount: input.defaultAccount ?? 'bank_upi',
       });
       await db.accounts.bulkPut(createAccountsForLabel(id));
       await db.categories.bulkPut(createCategoriesForLabel(id));
@@ -268,6 +270,8 @@ export function App() {
       subtitle: updates.subtitle,
       icon: updates.icon,
       color: updates.color,
+      defaultType: updates.defaultType ?? existing.defaultType ?? 'selavu',
+      defaultAccount: updates.defaultAccount ?? existing.defaultAccount ?? 'bank_upi',
     });
   };
 
@@ -545,6 +549,8 @@ export function App() {
           <EntryModal
             labelId={activeLabelId}
             categories={labelCategories}
+            defaultType={activeLabel?.defaultType ?? 'selavu'}
+            defaultAccount={activeLabel?.defaultAccount ?? 'bank_upi'}
             initialTransaction={editingTx}
             onSave={handleSaveTransaction}
             onDelete={handleDeleteTransaction}

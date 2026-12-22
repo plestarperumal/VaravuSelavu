@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronRight, Plus, X, Trash2, Pencil } from 'lucide-react';
-import type { Account, LedgerLabel, Transaction } from '../types';
+import type { Account, AccountId, LedgerLabel, Transaction } from '../types';
 import { formatINR } from '../utils/currency';
 import {
   calculateAccountBalances,
@@ -53,6 +53,8 @@ export function LabelsHome({
   const [subtitle, setSubtitle] = useState('');
   const [icon, setIcon] = useState('Home');
   const [color, setColor] = useState('#3B82F6');
+  const [defaultType, setDefaultType] = useState<'varavu' | 'selavu'>('selavu');
+  const [defaultAccount, setDefaultAccount] = useState<AccountId>('bank_upi');
 
   const currentMonth = getMonthKey(new Date());
   const sortedLabels = [...labels].sort((a, b) => a.order - b.order);
@@ -63,6 +65,8 @@ export function LabelsHome({
     setSubtitle('');
     setIcon('Home');
     setColor('#3B82F6');
+    setDefaultType('selavu');
+    setDefaultAccount('bank_upi');
     setModalOpen(true);
   };
 
@@ -72,6 +76,8 @@ export function LabelsHome({
     setSubtitle(lbl.subtitle);
     setIcon(lbl.icon);
     setColor(lbl.color);
+    setDefaultType(lbl.defaultType ?? 'selavu');
+    setDefaultAccount(lbl.defaultAccount ?? 'bank_upi');
     setModalOpen(true);
   };
 
@@ -83,6 +89,8 @@ export function LabelsHome({
       subtitle: subtitle.trim() || 'Custom ledger',
       icon,
       color,
+      defaultType,
+      defaultAccount,
     };
     if (editingLabelId) {
       await onEditLabel(editingLabelId, payload);
@@ -312,6 +320,75 @@ export function LabelsHome({
                       style={{ backgroundColor: col }}
                     />
                   ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase text-[var(--text-muted)] mb-1.5">
+                  Default New Entry Type
+                </label>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setDefaultType('selavu')}
+                    className={`py-2 rounded-xl text-xs font-semibold border transition ${
+                      defaultType === 'selavu'
+                        ? 'bg-[#EF4444] text-white border-[#EF4444]'
+                        : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    Selavu (Out)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDefaultType('varavu')}
+                    className={`py-2 rounded-xl text-xs font-semibold border transition ${
+                      defaultType === 'varavu'
+                        ? 'bg-[#10B981] text-black border-[#10B981]'
+                        : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    Varavu (In)
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] uppercase text-[var(--text-muted)] mb-1.5">
+                  Default New Entry Account
+                </label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: 'cash_petti', label: 'Cash Petti' },
+                      { id: 'atm', label: 'ATM' },
+                      { id: 'bank_upi', label: 'Bank / UPI' },
+                    ] as { id: AccountId; label: string }[]
+                  ).map((acc) => {
+                    const selected = defaultAccount === acc.id;
+                    return (
+                      <button
+                        key={acc.id}
+                        type="button"
+                        onClick={() => setDefaultAccount(acc.id)}
+                        className={`py-2 px-1.5 rounded-xl text-xs font-semibold border transition truncate ${
+                          selected
+                            ? 'text-[var(--accent)]'
+                            : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)]'
+                        }`}
+                        style={
+                          selected
+                            ? {
+                                backgroundColor: 'var(--accent-soft)',
+                                borderColor: 'var(--accent)',
+                              }
+                            : undefined
+                        }
+                      >
+                        {acc.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
