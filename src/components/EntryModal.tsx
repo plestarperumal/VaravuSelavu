@@ -90,10 +90,10 @@ export function EntryModal({
     return firstSelavu?.id ?? null;
   });
   const [accountId, setAccountId] = useState<AccountId>(
-    initialTransaction?.accountId ?? 'cash_petti',
+    initialTransaction?.accountId ?? 'bank_upi',
   );
   const [toAccountId, setToAccountId] = useState<AccountId>(
-    initialTransaction?.toAccountId ?? 'bank_upi',
+    initialTransaction?.toAccountId ?? 'cash_petti',
   );
   const [date, setDate] = useState<string>(initialTransaction?.date ?? todayYMD());
   const [note, setNote] = useState<string>(initialTransaction?.note ?? '');
